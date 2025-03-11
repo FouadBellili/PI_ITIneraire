@@ -1,6 +1,6 @@
 import time
-from gnss import *
-from ..utils import *
+from GPS.gnss import *
+from utils import *
 import argparse
 
 COORDS_DD=0
@@ -18,8 +18,8 @@ def get_position(csv_out=None,no_LCD=False):
   """
   
   # A COMPLETER
-  GNSS_DEVICE_ADDR = ...
-  LCD_DEVICE_ADDR = ...
+  GNSS_DEVICE_ADDR = 0x20
+  LCD_DEVICE_ADDR = 0x27
 
   mode=GPS_BEIDOU_GLONASS
   gnss = GNSS(1, GNSS_DEVICE_ADDR)
@@ -40,17 +40,17 @@ def get_position(csv_out=None,no_LCD=False):
       # Actualisation des données GNSS
       gnss.update()
       if save_csv and gnss.reception_ok:
-        record.append_row([gnss.timestamp,gnss.utc,gnss.latitude.coords_DD,gnss.longitude.coords_DD])
+        record.append_row([gnss.timestamp,gnss.utc,gnss.latitude.coordinates_DD,gnss.longitude.coordinates_DD])
       
       # A COMPLETER
-      latitude = ...
-      longitude = ...      
+      latitude = gnss.latitude.coordinates_DD
+      longitude = gnss.longitude.coordinates_DD  
       
       # Affichage sur le LCD
       if gnss.reception_ok:
         if not(no_LCD):
           # A COMPLETER
-          lcd_display.afficher(...)
+          lcd_display.afficher(str(latitude)[0:7]+' '+str(longitude)[0:7])
       else:
         if not(no_LCD):
           lcd_display.afficher("Recherche de    signal GNSS...")
