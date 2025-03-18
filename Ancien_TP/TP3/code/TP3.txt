@@ -1,0 +1,20 @@
+Question 2:
+Les mesures sont effectués dans le plan horizontal du lidar.
+-L'envoie et la réception du signal lumineux se fait par deux ports distincts
+permettant ainsi le traitement complet du signal lumineux malgré la rotation
+du lidar.
+-L'émetteur, le récepteur et l'obstacle forment un triangle isocèle en
+l'obstacle. La distance entre le LiDar et l'obstacle est la médiane de 
+ce triangle isocèle.
+
+Question 3:
+Noeuds : /dev/ttyUSB0
+
+Question 4 : YOU SPIN ME ROGHT ROUND BABY RIGHT ORUND WHEN U GOD OWN W
+Une exécution fait une centaine de mesures.
+-On a 3 valeurs, la première correspond à la qualité de mesure entre 0
+et 15 (15 étant le meilleur). La deuxième valeur correspond à un angle
+entre 0 et 360 dans un repère polaire. La troisième correspond au module
+de la mesure (la distance).
+
+Le 0 degré se situe sur l'axe qui part du petit truc qui tourne vers le grand truc qui tourne.
