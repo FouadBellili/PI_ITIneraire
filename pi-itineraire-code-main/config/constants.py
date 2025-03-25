@@ -9,6 +9,7 @@ PORT_LIDAR = ...                 # Port USB connecté au LiDAR
 PORT_BUZZER = ...                # Port GPIO du buzzer
 PORT_BOUTON = 25
 PORT_LED = 5
+LCD_DEVICE_ADDR = 0x27
 
 # Constantes des registres du GNSS
 I2C_START_GET = 29
