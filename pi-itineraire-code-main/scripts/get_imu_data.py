@@ -1,4 +1,5 @@
 import sys
+import os
 print("PYTHONPATH =", sys.path)
 print("cwd =", sys.argv[0])
 
@@ -7,6 +8,7 @@ import argparse
 from config import LSM6DSO_ADDR, LIS3MDL_ADDR, ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ, MAGNETO_RANGE, MAGNETO_FREQ
 from core.imu_acquisition import get_imu_data
 
+#def main():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('--save-path', '-s',
@@ -14,5 +16,9 @@ if __name__ == "__main__":
                         default=None,
                         help="Chemin où sauvegarder les données.")
     args = parser.parse_args()
+
+#    path = input("Chemin de Sauvegarde des Données : ")
+#    if not os.path.exists(path):
+#        raise FileNotFoundError("Le fichier n'existe pas : " + path)
 
     get_imu_data(LSM6DSO_ADDR, LIS3MDL_ADDR, ACCEL_RANGE, ACCEL_FREQ, GYRO_RANGE, GYRO_FREQ, MAGNETO_RANGE, MAGNETO_FREQ, args.save_path)

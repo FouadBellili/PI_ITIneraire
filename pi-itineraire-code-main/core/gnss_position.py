@@ -39,14 +39,14 @@ def get_position(mode=GPS_BEIDOU_GLONASS,
         record.append_row([gnss.timestamp,gnss.utc,gnss.latitude.coordinates_DD,gnss.longitude.coordinates_DD])
       
       # A COMPLETER
-      latitude = ...
-      longitude = ...      
+      latitude = gnss.latitude.coordinates_DD
+      longitude = gnss.longitude.coordinates_DD       
       
       # Affichage sur le LCD
       if gnss.reception_ok:
         if not(no_LCD):
           # A COMPLETER
-          lcd_display.afficher(...)
+          lcd_display.afficher(str(latitude)[0:7]+' '+str(longitude)[0:7])
       else:
         if not(no_LCD):
           lcd_display.afficher("Recherche de    signal GNSS...")

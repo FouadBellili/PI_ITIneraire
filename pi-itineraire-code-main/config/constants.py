@@ -1,10 +1,14 @@
 # Adresses I2C et USB des composants
+LSM6DSO_ADDR = 0x6b              # Adresse I2C du capteur LSM6DSO (Accéléromètre/Gyroscope)
+LIS3MDL_ADDR = 0x1E               # Adresse I2C du capteur LIS3MDL (Magnétomètre)
+GNSS_DEVICE_ADDR = 0x20           # Adresse I2C du module GNSS
+LCD_DEVICE_ADDR = 0x27           # Adresse I2C de l'écran LCD
+
+# Ports GPIO
 PORT_LIDAR = ...                 # Port USB connecté au LiDAR
 PORT_BUZZER = ...                # Port GPIO du buzzer
-LSM6DSO_ADDR = ...               # Adresse I2C du capteur LSM6DSO (Accéléromètre/Gyroscope)
-LIS3MDL_ADDR = 0x1E               # Adresse I2C du capteur LIS3MDL (Magnétomètre)
-GNSS_DEVICE_ADDR = ...           # Adresse I2C du module GNSS
-LCD_DEVICE_ADDR = ...            # Adresse I2C de l'écran LCD
+PORT_BOUTON = 25
+PORT_LED = 5
 
 # Constantes des registres du GNSS
 I2C_START_GET = 29
@@ -25,12 +29,12 @@ BEIDOU_GLONASS = 6
 GPS_BEIDOU_GLONASS = 7
 
 # Constantes des registres de configuration de l'IMU
-CTRL1_XL = ...                   # Registre de configuration de l'accéléromètre
-CTRL2_G = ...                    # Registre de configuration du gyroscope
+CTRL1_XL = 0x10                  # Registre de configuration de l'accéléromètre
+CTRL2_G = 0x11                   # Registre de configuration du gyroscope
 CTRL_REG1 = 0x20                  # Registre de configuration du magnétomètre (fréquence d'acquisition)
 CTRL_REG2 = 0x21                  # Registre de configuration du magnétomètre (plage d'acquisition)
-OUTX_L_A = ...                   # Registre de lecture de l'accéléromètre
-OUTX_L_G = ...                   # Registre de lecture du gyroscope
+OUTX_L_A = 0x28                   # Registre de lecture de l'accéléromètre
+OUTX_L_G = 0x22                   # Registre de lecture du gyroscope
 OUT_X_L = 0x28                    # Registre de lecture du magnétomètre
 
 # Constantes de configuration du LiDAR
@@ -68,3 +72,10 @@ CONFIG_MAG_SENSITIVITY = {
     12: 2281,   # LSB/gauss
     16: 1711,  # LSB/gauss
 }
+
+# Accelerometre
+CTRL1_XL = 0x10
+OUTX_L_A = 0x28
+DICT_FREQ = {12.5 : 0b0001 , 26 : 0b0010 , 52 : 0b0011 , 104 : 0b0100, 208 : 0b0101, 416 :0b0110, 833 : 0b0111, 1660 : 0b1000, 3330 : 0b1001, 6660 : 0b1010 } 
+DICT_RANGE = {2 : 0b00, 4 : 0b10, 8 : 0b11, 16 : 0b01}
+DICT_RANGE_FACTOR = {2:0.061,4:0.122,8:0.244,16:0.488}

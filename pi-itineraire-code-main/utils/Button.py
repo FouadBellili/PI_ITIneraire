@@ -39,7 +39,7 @@ class Button:
         GPIO.setup(self.pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
         
         # Détection d'interruption sur appui
-        GPIO.add_event_detect(self.pin, GPIO.FALLING, callback=self._handle_press, bouncetime=int(self.debounce_time * 1000))
+        GPIO.add_event_detect(self.pin, GPIO.FALLING, callback=lambda x :Button._handle_press(self), bouncetime=int(self.debounce_time * 1000))
 
     def _handle_press(self):
         """ Méthode interne appelée lorsque le bouton est pressé."""
