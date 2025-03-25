@@ -1,0 +1,52 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+
+\title{Rapport de Projet : Estimation de Trajectoire pour ITInéraire}
+\author{Nom de l'Équipe}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+
+\section{Présentation des capteurs}
+\subsection{Description et fonctionnement}
+Nous disposons des capteurs suivants :
+\begin{itemize}
+    \item \textbf{Module GPS DFRobot TEL0157} : utilisé pour obtenir une position globale.
+    \item \textbf{IMU MinIMU-9 v6} : combinaison d'un accéléromètre, d'un gyroscope et d'un magnétomètre.
+    \item \textbf{LiDAR 2D RPLiDAR A1M8} : capteur permettant de mesurer les distances et les obstacles environnants.
+\end{itemize}
+
+
+\subsection{Calibration des capteurs}
+
+\section{Présentation du système d’acquisition}
+\subsection{Montage électrique}
+Le schéma de câblage des capteurs avec la Raspberry Pi est présenté et expliqué.
+
+\subsection{Description du Projet}
+
+\subsection{Fusion de données et synchronisation}
+
+\section{Analyse des performances}
+\subsection{Méthodologie et statistiques}
+
+\subsection{Analyse des résultats}
+
+\section{Conclusion}
+
+
+\end{document}
+
