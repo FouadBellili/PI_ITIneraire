@@ -3,9 +3,10 @@ import numpy as np
 
 class SynchroniserGpsImu:
 
-    def __init__(self, fichier_gps, fichier_imu):
+    def __init__(self, fichier_gps, fichier_imu, destination_path):
         self.data_gps = pd.read_csv(fichier_gps)
         self.data_imu = pd.read_csv(fichier_imu)
+        self.destination_path = destination_path
 
 
     def valeur_init(self):
@@ -63,29 +64,36 @@ class SynchroniserGpsImu:
                 self.data_gps = self.data_gps.drop([j for j in range(i + 1, n_gps)])
                 break
         
+        #print(len(arguments_plus_proches))
+        #print(arguments_plus_proches)
+        #print(self.data_gps.iloc[0])
 
         n, p = self.data_gps.shape
         colonnes = ['Timestamp', 'Latitude', 'Longitude']
         data_gps_interpole = pd.DataFrame(columns=colonnes)
+        # for i in range(2):
         for i in range(n - 1):
-            ligne_debut = self.data_gps[arguments_plus_proches[i]]
-            ligne_fin = self.data_gps[arguments_plus_proches[i + 1]]
+            nv_ligne = pd.DataFrame([{'Timestamp':self.data_gps.iloc[i]['Timestamp'], 'Latitude':self.data_gps.iloc[i]['Latitude'], 'Longitude':self.data_gps.iloc[i]['Longitude']}])
+            data_gps_interpole = pd.concat([data_gps_interpole, nv_ligne], ignore_index=True)
+            ligne_debut = self.data_gps.iloc[i]
+            ligne_fin = self.data_gps.iloc[i + 1]
             timestamp_interpoles = np.linspace(ligne_debut.Timestamp, ligne_fin.Timestamp, arguments_plus_proches[i + 1] - arguments_plus_proches[i] + 1)
-            latitude_interpolees = np.linspace(ligne_debut.latitude, ligne_fin.latitude, arguments_plus_proches[i + 1] - arguments_plus_proches[i] + 1)
-            longitude_interpolees = np.linspace(ligne_debut.longitude, ligne_fin.longitude, arguments_plus_proches[i + 1] - arguments_plus_proches[i] + 1)
+            latitude_interpolees = np.linspace(ligne_debut.Latitude, ligne_fin.Latitude, arguments_plus_proches[i + 1] - arguments_plus_proches[i] + 1)
+            longitude_interpolees = np.linspace(ligne_debut.Longitude, ligne_fin.Longitude, arguments_plus_proches[i + 1] - arguments_plus_proches[i] + 1)
             timestamp_interpoles = timestamp_interpoles[1:-1]
             latitude_interpolees = latitude_interpolees[1:-1]
-            longitude_interpolees = longitude_interpolees[1:-1] 
-            #for j in range(arguments_plus_proches[i] + 1, arguments_plus_proches[i + 1]):
-                #temps_fin = 
+            longitude_interpolees = longitude_interpolees[1:-1]
+            for j in range(timestamp_interpoles.size):
+                nv_ligne = pd.DataFrame([{'Timestamp':timestamp_interpoles[j], 'Latitude':latitude_interpolees[j], 'Longitude':longitude_interpolees[j]}])
+                data_gps_interpole = pd.concat([data_gps_interpole, nv_ligne], ignore_index=True)
 
+        nv_ligne = pd.DataFrame([{'Timestamp':self.data_gps.iloc[-1]['Timestamp'], 'Latitude':self.data_gps.iloc[-1]['Latitude'], 'Longitude':self.data_gps.iloc[-1]['Longitude']}])
+        data_gps_interpole = pd.concat([data_gps_interpole, nv_ligne], ignore_index=True)
 
-        print(len(arguments_plus_proches))
-        print(arguments_plus_proches)
-        print(self.data_gps.shape[0])
-        print(self.data_gps)
+        data_gps_interpole.to_csv(self.destination_path, index=False)
+        return data_gps_interpole
 
 
 if __name__ == "__main__":
-    sync = SynchroniserGpsImu("../data/GR11_2/boucle1_dumont/boucle1_dumont_gps.csv", "../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
-    #sync.synchroniser_gps_to_imu()
+    sync = SynchroniserGpsImu("../data/GR11_2/boucle1_dumont/boucle1_dumont_gps.csv", "../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv", "donnees_synchronisees.csv")
+    gps_inter = sync.synchroniser_gps_to_imu()
