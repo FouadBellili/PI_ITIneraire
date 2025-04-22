@@ -40,7 +40,7 @@ def acquisition_imu(XL_addr, MAG_ADDR, accel_range, accel_freq, gyro_range, gyro
 
             # Enregistrement des données dans le fichier CSV
             if csv_out is not None:
-                record.append_row([time(), accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z])
+                record.append_row([time.time(), accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magneto_x, magneto_y, magneto_z])
 
             if lcd is not None:
                 lcd.afficher(f"Accelerometer (g): X={accel_x:.3f}, Y={accel_y:.3f}, Z={accel_z:.3f}")
