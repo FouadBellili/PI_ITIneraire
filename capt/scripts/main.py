@@ -16,7 +16,7 @@ def quitter_strava():
     print("[Enregistrement]")
     lcd.afficher("[Enregistrement...]")
 
-    desc_file = os.path.join(sample_data_path,  os.path.basename(sample_data_path) + "description.md")
+    desc_file = os.path.join(sample_data_path,  os.path.basename(sample_data_path) + "_description.md")
     with open(desc_file, "w") as fichier:
         fichier.write("## Configuration\n")
         fichier.write(f"-Acceleration Range : {ACCEL_RANGE}\n")
