@@ -6,10 +6,10 @@ MODE_GNSS = GPS_BEIDOU_GLONASS
 # Paramètres de l'IMU
 ACCEL_RANGE=2                  # Plage de mesure de l'accéléromètre (g)
 ACCEL_FREQ=833               # Fréquence d'échantillonnage de l'accéléromètre (Hz)  
-GYRO_RANGE=8                  # Plage de mesure du gyroscope (dps)
+GYRO_RANGE=2                  # Plage de mesure du gyroscope (dps)
 GYRO_FREQ=833                # Fréquence d'échantillonnage du gyroscope (Hz)
 MAGNETO_RANGE=4                # Plage de mesure du magnétomètre (gauss)
-MAGNETO_FREQ=5                # Fréquence d'échantillonnage du magnétomètre (Hz)
+MAGNETO_FREQ=40                # Fréquence d'échantillonnage du magnétomètre (Hz)
 
 # Paramètres du LiDAR
 MIN_ANGLE=0                    # Angle minimal du scan en degrés
