@@ -1,0 +1,13 @@
+\chapter{Fusion de données}
+
+\section{Méthodologie}
+La fusion de données vise à combiner les informations de plusieurs capteurs afin d’obtenir une estimation plus fiable de la position. Le système repose sur un filtre de Kalman étendu.
+
+\section{Théorie du filtre de Kalman}
+Le filtre de Kalman permet de modéliser l’état dynamique du système (position, vitesse) à partir d’un modèle de mouvement et des observations bruitées issues des capteurs. Il est basé sur un processus récursif de prédiction et de mise à jour.
+
+\section{Implémentation}
+L’état du système est défini par un vecteur \textit{x = [position, vitesse, orientation]}. À chaque itération, une prédiction est faite à partir de l’IMU, puis les mesures GPS et LiDAR sont intégrées pour corriger l’estimation.
+
+\section{Difficultés rencontrées}
+Des problèmes de dérive de l’IMU ont nécessité un recalibrage fréquent. La latence du GPS a aussi été prise en compte dans le modèle de Kalman.

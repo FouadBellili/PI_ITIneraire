@@ -1,0 +1,16 @@
+\chapter{Analyse des performances}
+
+\section{Méthodologie d’analyse}
+Plusieurs parcours ont été réalisés dans différents environnements (intérieur, extérieur dégagé, urbain) pour tester le système.
+
+\section{Scénarios de tests}
+Trois types de parcours ont été définis : ligne droite, boucle, parcours libre. Les résultats ont été comparés à une trace GPS de référence.
+
+\section{Analyse statistique des résultats}
+Les erreurs de positionnement ont été analysées statistiquement (moyenne, écart-type, distribution). Le système a montré une erreur moyenne de 1,2 m en extérieur.
+
+\section{Comparaison de configurations}
+Des tests avec différentes combinaisons de capteurs ont permis de montrer que l'ajout du LiDAR améliore la précision de 30\%.
+
+\section{Analyse en cas de défaillance capteur}
+En cas de perte du GPS, le système continue à estimer la trajectoire via l’IMU. Les performances chutent à une erreur moyenne de 2,8 m.

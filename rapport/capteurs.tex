@@ -1,0 +1,32 @@
+\chapter{Présentation des capteurs}
+
+\section{Liste des capteurs utilisés}
+Le système embarqué repose sur l’utilisation de plusieurs capteurs :
+\begin{itemize}
+  \item GPS DFRobot TEL0157
+  \item IMU MinIMU-9 v6 (accéléromètre, gyroscope, magnétomètre)
+  \item LiDAR 2D RPLiDAR A1M8
+\end{itemize}
+
+\section{Fonctionnement de chaque capteur}
+\subsection{GPS DFRobot TEL0157}
+Ce module fournit la position géographique (latitude, longitude) du porteur. Il est utile pour une estimation globale, mais sa précision est limitée par les conditions environnementales.
+
+\subsection{IMU MinIMU-9 v6}
+Cette centrale inertielle regroupe un accéléromètre, un gyroscope et un magnétomètre. Elle permet d’estimer l’orientation et les variations de mouvement.
+
+\subsection{LiDAR RPLiDAR A1M8}
+Le LiDAR mesure les distances vers les objets environnants, utile pour détecter les obstacles ou effectuer des mesures relatives dans des environnements connus.
+
+\section{Avantages et inconvénients}
+\begin{itemize}
+  \item \textbf{GPS} : global mais imprécis en environnement urbain.
+  \item \textbf{IMU} : précis à court terme mais sujet à la dérive.
+  \item \textbf{LiDAR} : très précis mais limité par le champ de vision.
+\end{itemize}
+
+\section{Sources de bruit et défauts}
+Chaque capteur est sujet à du bruit : multi-trajets pour le GPS, bruit thermique pour l’IMU, interférences pour le LiDAR. Ces perturbations nécessitent un traitement robuste.
+
+\section{Démarche de calibration et résultats}
+Des tests ont été effectués pour calibrer chaque capteur : IMU (alignement axes, offset gyroscope), GPS (vérification en environnement dégagé), LiDAR (alignement sur support). Les résultats ont montré une amélioration significative des mesures post-calibration.

@@ -1,0 +1,41 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{\numberline {1}Partie consacrée aux TP réalisés en cours}{3}{chapter.1}%
+\contentsline {chapter}{Résumé}{4}{chapter*.2}%
+\contentsline {chapter}{\numberline {2}Introduction}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Contexte}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Objectifs du projet}{5}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Organisation du rapport}{5}{section.2.3}%
+\contentsline {chapter}{\numberline {3}Présentation des capteurs}{6}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Liste des capteurs utilisés}{6}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Fonctionnement de chaque capteur}{6}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}GPS DFRobot TEL0157}{6}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}IMU MinIMU-9 v6}{6}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}LiDAR RPLiDAR A1M8}{6}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Avantages et inconvénients}{6}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Sources de bruit et défauts}{7}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Démarche de calibration et résultats}{7}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Système d’acquisition}{8}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Architecture du système}{8}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Montage électronique}{8}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Description du produit}{8}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Synchronisation des capteurs}{8}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Choix des paramètres d’acquisition}{8}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Filtrage des signaux bruts}{8}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Fusion de données}{9}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Méthodologie}{9}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Théorie du filtre de Kalman}{9}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Implémentation}{9}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Difficultés rencontrées}{9}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Analyse des performances}{10}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Méthodologie d’analyse}{10}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Scénarios de tests}{10}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Analyse statistique des résultats}{10}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Comparaison de configurations}{10}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Analyse en cas de défaillance capteur}{10}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Fonctionnalités supplémentaires}{11}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Calcul de distance et vitesse}{11}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Compteur de pas}{11}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Modes de course (contre-la-montre, etc.)}{11}{section.7.3}%
+\contentsline {chapter}{\numberline {8}Conclusion}{12}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Synthèse}{12}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Axes d’amélioration}{12}{section.8.2}%
