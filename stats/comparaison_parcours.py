@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 class ComparaisonParcours:
     """
     Classe permettant la comparaison d'un ensemble de parcours
+    [parcour_ref1, parcour_gps1, parcour_ref2, parcour_gps2]
     """
     def __init__(self, nom , *parcours):
         self._nom = nom
@@ -12,6 +13,9 @@ class ComparaisonParcours:
         for parcour in parcours:
             self.ajouter_parcour(parcour)
     
+    def __len__(self):
+        return len(self._les_parcours)
+
     def ajouter_parcour(self, parcour : pd.DataFrame):
         """
         
@@ -21,15 +25,15 @@ class ComparaisonParcours:
         else:
             raise TypeError("Erreur : L'élément à ajouter n'est pas un Parcour.")
     
-    def _corriger_parcours(self, parcours, seuil=1e-5):
+    def _corriger_parcour(self, parcour, seuil=1e-5):
         """
         Applique la correction des latitudes et longitudes en supprimant les points trop proches.
         """
-        if "Latitude" not in parcours.columns or "Longitude" not in parcours.columns:
+        if "Latitude" not in parcour.columns or "Longitude" not in parcour.columns:
             return None
         
-        latitude = parcours["Latitude"].values
-        longitude = parcours["Longitude"].values
+        latitude = parcour["Latitude"].values
+        longitude = parcour["Longitude"].values
 
         corrected_latitude = [latitude[0]]
         corrected_longitude = [longitude[0]]
@@ -42,25 +46,30 @@ class ComparaisonParcours:
 
         return pd.DataFrame({"Latitude": corrected_latitude, "Longitude": corrected_longitude})
 
-    def plot_parcours(self):
+    def plot_parcours(self, nom):
         """
         Affiche tous les parcours superposés sur une même figure après correction.
         """
+        if len(self) % 2 != 0:
+            raise IndexError("Les parcours doivent être chargés 2 à 2.")
+        
         plt.figure(figsize=(10, 8))
 
-        for i, parcours in enumerate(self._les_parcours):
-            parcours_corrige = self._corriger_parcours(parcours)
-            if parcours_corrige is not None:
-                plt.plot(parcours_corrige["Longitude"], parcours_corrige["Latitude"], marker="o", linestyle="-", alpha=0.7, label=f"Parcours {i+1}")
-            else:
-                print(f"Avertissement : Le parcours {i+1} ne contient pas les colonnes 'Latitude' et 'Longitude'.")
+        for i in range(0, len(self), 2):
+            p1 = self._corriger_parcour(self._les_parcours[i])
+            p2 = self._corriger_parcour(self._les_parcours[i + 1])
+            
+            plt.plot(p1["Longitude"], p1["Latitude"], marker="o", linestyle="-", alpha=0.7, label=f"REF{i+1}")
+            plt.plot(p2["Longitude"], p2["Latitude"], marker="+", linestyle="-", alpha=0.7, label=f"GPS{i+1}")
 
         plt.xlabel("Longitude")
         plt.ylabel("Latitude")
-        plt.title(f"Comparaison des parcours : {self._nom}")
+        plt.title(nom)
         plt.legend()
         plt.grid(True, linestyle="--", alpha=0.5)
-        plt.gca().set_facecolor("white")  # Fond blanc
+        plt.gca().set_facecolor("white")
+    
+    def afficher_parcours(self):
         plt.show()
 
     def DADerreur_statique(self, ind_parcour_ref, ind_parcour_reel):
@@ -109,6 +118,7 @@ class ComparaisonParcours:
         e1, e2 = self.DADerreur_statique(ind1, ind2)
         self._les_parcours[ind2]["Latitude"] += e1
         self._les_parcours[ind2]["Longitude"] += e2
+        return self._les_parcours[ind2]
 
     def syncronisation(self, p1 : int, p2 : int) -> None:
         data1 = self._les_parcours[p1]
@@ -125,21 +135,39 @@ class ComparaisonParcours:
             columns={'Latitude_1': 'Latitude', 'Longitude_1': 'Longitude'})
         self._les_parcours[p2] = merged[['UTC', 'Latitude_2', 'Longitude_2']].rename(
             columns={'Latitude_2': 'Latitude', 'Longitude_2': 'Longitude'})
+        
+    def calculer_erreur_statique_globale(self):
+        if len(self) % 2 != 0:
+            raise IndexError("Les parcours doivent être chargés 2 à 2.")
+        
+        erreurs = []
+        for i in range(0, len(self), 2):
+            i1, i2 = i, i + 1
+            self.syncronisation(i1, i2)
+            erreurs.append(self.DADerreur_statique(i1, i2))
 
+        df_erreurs = pd.DataFrame(erreurs, columns=("erreur_lat", "erreur_long"))
+        return df_erreurs["erreur_lat"].mean(), df_erreurs["erreur_long"].mean()
+
+    def corriger_erreur_statique_globale(self):
+        erreur_lat, erreur_long = self.calculer_erreur_statique_globale()
+
+        for i in range(0, len(self), 2):
+            self._les_parcours[i + 1]["Latitude"] += erreur_lat
+            self._les_parcours[i + 1]["Longitude"] += erreur_long
 
 if __name__ == "__main__":
     data1_ref = pd.read_csv("data/GR11_2/boucle1_dumont/boucle1_dumont_gps.csv")
-    # # data2_ref = pd.read_csv("data/GR11_2/boucle2_dumont/boucle2_dumont_gps.csv")
-    # # data3_ref = pd.read_csv("data/GR11_2/boucle3_dumont/boucle3_dumont_gps.csv")
-    # # data4_ref = pd.read_csv("data/GR11_2/boucle4_dumont/boucle4_dumont_gps.csv")
+    data2_ref = pd.read_csv("data/GR11_2/boucle2_dumont/boucle2_dumont_gps.csv")
+    data3_ref = pd.read_csv("data/GR11_2/boucle3_dumont/boucle3_dumont_gps.csv")
+    data4_ref = pd.read_csv("data/GR11_2/boucle4_dumont/boucle4_dumont_gps.csv")
     data1_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_1.csv")
-    # # data2_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_2.csv")
-    # # data3_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_3.csv")
-    # # data4_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_4.csv")
+    data2_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_2.csv")
+    data3_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_3.csv")
+    data4_mes = pd.read_csv("data/GR11_2/data_en_csv/data_dumont_4.csv")
 
-    comp1 = ComparaisonParcours("comparaison1", data1_ref, data1_mes)
-    comp1.syncronisation(0, 1)
-    comp1.plot_parcours()
-    comp1.enlever_erreur_statique(0, 1)
-    comp1.plot_parcours()
-    
+    comp1 = ComparaisonParcours("comparaison1", data1_ref, data1_mes, data2_ref, data2_mes, data3_ref, data3_mes, data4_ref, data4_mes)
+    comp1.plot_parcours("Avant correction")
+    comp1.corriger_erreur_statique_globale()
+    comp1.plot_parcours("Après correction")
+    comp1.afficher_parcours()
