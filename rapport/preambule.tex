@@ -10,8 +10,22 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{listings}
+\usepackage{fancyhdr}
+\setlength{\footskip}{40pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\includegraphics[height=1.2cm]{logo_INSA.jpg}}
+\fancyfoot[R]{\thepage}
+
+% Appliquer aussi ce style aux pages 'plain' (par défaut après \chapter)
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\includegraphics[height=1.2cm]{logo_INSA.jpg}}
+  \fancyfoot[R]{\thepage}
+}
 
 \title{Développement d’un système d’estimation de trajectoire pour activités sportives}
-\author{Ton Nom \\
-        Encadrant : Nom Prénom}
+\author{BAVOUX Thomas, BELLILI Fouad, JOUANNEAU Maxime, \\ LENOBLE Louis, ETIENNE Maxime \\
+        Encadrants : Nom Prénom}
 \date{\today}

@@ -1,1 +1,212 @@
-\chapter{Partie consacrée aux TP réalisés en cours}
+\chapter{Présentation des capteurs et traitement des signaux}
+
+\section{Présentation des capteurs à disposition}
+
+\subsection{Capteur GNSS (TEL0157)}
+
+\subsubsection*{Description et fonctionnement}
+
+Le module GNSS TEL0157 de DFRobot est un capteur de positionnement géographique compatible avec les constellations GPS, GLONASS et BEIDOU. Il se connecte à une Raspberry Pi 4 via l’interface I2C, permettant une communication simple et rapide.
+
+Ce capteur émet des trames au format NMEA, un protocole standardisé utilisé dans les systèmes de navigation. Chaque trame débute par un identifiant (comme \texttt{GGA} ou \texttt{RMC}) et contient des données telles que la latitude, la longitude, l’altitude, l’heure ou encore la qualité de réception.
+
+Dans le cadre du TP, ces trames ont été traitées avec des scripts Python. Les coordonnées extraites ont été affichées en temps réel sur un écran LCD 1602 et enregistrées dans des fichiers CSV, permettant un post-traitement efficace et une visualisation du trajet sur une carte.
+
+\vspace{1em}
+\subsubsection*{Calcul de distance}
+
+Le calcul de la distance entre deux points GNSS a été réalisé en utilisant la formule de la distance orthodromique, qui tient compte de la courbure de la Terre. Les coordonnées, exprimées en degrés décimaux, ont été converties en radians pour appliquer la formule suivante :
+
+\[
+D = R \cdot \arccos\left( \sin(\varphi_A) \cdot \sin(\varphi_B) + \cos(\varphi_A) \cdot \cos(\varphi_B) \cdot \cos(\lambda_B - \lambda_A) \right)
+\]
+
+où $R$ est le rayon moyen de la Terre (environ 6371 km), $\varphi$ la latitude et $\lambda$ la longitude.
+
+Cette méthode a été implémentée dans le script \texttt{get\_distance.py}, qui permet de calculer la distance entre la position courante du capteur et un point d’intérêt, comme l’entrée d’un bâtiment ou un point de repère extérieur. Les tests effectués avec des coordonnées réelles (New York, Paris, Rouen, etc.) ont permis de vérifier la cohérence des résultats obtenus.
+
+Une expérience a été menée pour se déplacer jusqu’à un point connu, l’arche située à proximité du bâtiment Dumont D’Urville (coordonnées : 49.384210, 1.069372). La distance affichée diminuait progressivement à mesure que nous nous approchions du point cible, avec une précision acceptable compte tenu des limitations du module. Cette expérience a confirmé l’utilité du capteur pour des calculs de distances en vol d’oiseau dans un contexte réel.
+
+
+\vspace{1em}
+\subsubsection*{Avantages et inconvénients}
+
+Le principal atout du TEL0157 est sa compatibilité multi-constellation, qui assure une bonne couverture satellite et une meilleure stabilité des données, surtout en environnement dégagé. Sa connexion I2C le rend facilement intégrable à des systèmes embarqués comme la Raspberry Pi.
+
+Cependant, ce capteur présente des limites. En intérieur ou en présence d'obstacles (bâtiments, végétation), la réception des signaux peut devenir instable, voire inexistante. De plus, les mouvements rapides dégradent la qualité des mesures, rendant certaines positions incohérentes ou bruitées.
+
+\vspace{1em}
+\subsubsection*{Sources de bruit et défauts techniques}
+
+Plusieurs phénomènes affectent la précision des mesures GNSS :
+
+\begin{itemize}
+    \item \textbf{Propagation atmosphérique} : les signaux traversent l’ionosphère et la troposphère, ce qui introduit des erreurs de délai.
+    \item \textbf{Effet multitrajet} : le signal peut être réfléchi par des surfaces (murs, vitres...), créant des interférences.
+    \item \textbf{Perturbations électroniques} : un câblage inadéquat ou la proximité d’autres composants électroniques peut générer du bruit.
+\end{itemize}
+
+Ces facteurs sont à prendre en compte lors de l’analyse des données, surtout dans un contexte de mesure fine.
+
+\vspace{1em}
+\subsubsection*{Calibration effectuée}
+
+
+Bien qu’aucune calibration matérielle n’ait été nécessaire, une calibration logicielle a été réalisée :
+
+\begin{itemize}
+    \item \textbf{Détection I2C} : vérification des adresses des périphériques connectés.
+    \item \textbf{Filtrage par constellation} : test des trames issues des systèmes GPS, BEIDOU et GLONASS.
+    \item \textbf{Analyse visuelle} : les coordonnées ont été affichées sur une carte avec \texttt{folium} pour valider leur cohérence.
+\end{itemize}
+
+Les expérimentations ont montré une précision de 3 à 10 mètres en extérieur, la constellation GPS étant la plus stable.
+
+\vspace{1em}
+\subsubsection*{Choix des paramètres d’acquisition}
+
+Le système a été configuré pour effectuer une acquisition par seconde, ce qui assure un bon compromis entre précision temporelle et volume de données.
+
+Les coordonnées ont été stockées au format \textbf{Degrés Décimaux (DD)}, plus adapté aux calculs de distance et à la cartographie. Le format CSV a été utilisé pour l’enregistrement, facilitant ainsi l’analyse postérieure des données.
+
+\vspace{1em}
+\subsubsection*{Filtrage des signaux bruts}
+
+Un traitement logiciel a été mis en place pour filtrer les données :
+
+\begin{itemize}
+    \item Seules les trames NMEA valides ont été conservées (vérification par checksum).
+    \item Les trames ont été sélectionnées selon leur constellation d’origine.
+    \item Les points aberrants (valeurs nulles, sauts de position) ont été écartés.
+\end{itemize}
+
+Les données ainsi nettoyées ont été visualisées sur carte via \texttt{folium}. La trajectoire obtenue est globalement fidèle au parcours réel, bien que quelques imprécisions subsistent par endroits.
+
+\subsection{Accéléromètre et Gyroscope (MinIMU-9 v6)}
+
+\subsubsection*{Description et fonctionnement}
+
+Le capteur MinIMU-9 v6 est une centrale inertielle miniature intégrant deux composants : un accéléromètre et gyroscope \textbf{LSM6DSO}, ainsi qu’un magnétomètre \textbf{LIS3MDL}. Ces deux éléments communiquent indépendamment via le bus I2C et possèdent donc des adresses distinctes. Dans le cadre de ce TP, nous avons principalement travaillé avec le LSM6DSO, responsable de la mesure de l’accélération linéaire et de la vitesse angulaire.
+
+La communication se fait en lisant et écrivant des valeurs dans une mémoire interne de 256 registres. Chaque registre peut être dédié à la configuration ou à l’acquisition des données. L’identification initiale des périphériques a été réalisée à l’aide du registre WHO\_AM\_I, permettant de confirmer la connexion des capteurs à la Raspberry Pi via l’outil \texttt{i2cdetect} et \texttt{i2cget}.
+
+\vspace{1em}
+\subsubsection*{Avantages et inconvénients}
+
+Le MinIMU-9 v6 se distingue par son intégration compacte et sa richesse fonctionnelle. Il permet d’obtenir en temps réel des mesures précises sur les mouvements et rotations de l’objet auquel il est fixé. Grâce à sa double interface I2C, il est possible d’interroger séparément l’accéléromètre/gyroscope et le magnétomètre.
+
+En revanche, ce capteur nécessite une configuration logicielle rigoureuse pour fonctionner correctement. Une mauvaise initialisation des registres ou une mauvaise interprétation des données peut conduire à des lectures erronées. De plus, le bruit est relativement élevé à basse fréquence, ce qui peut nécessiter un filtrage logiciel.
+
+\vspace{1em}
+\subsubsection*{Sources de bruit et défauts techniques}
+
+Les mesures issues du LSM6DSO sont sensibles au bruit thermique et électrique, surtout lorsque le capteur est utilisé sans blindage ni isolation mécanique. L’environnement de test, incluant les vibrations de la plaque d’essai ou les interférences proches (alimentation, composants actifs), peut également générer des perturbations. À cela s’ajoute le bruit inhérent à la numérisation sur 16 bits, qui limite la résolution effective dans certains cas.
+
+\vspace{1em}
+\subsubsection*{Calibration effectuée}
+
+Une calibration logicielle a été mise en œuvre pour garantir la fiabilité des données :
+
+\begin{itemize}
+    \item Détection des adresses I2C des deux composants (LSM6DSO et LIS3MDL).
+    \item Vérification des registres WHO\_AM\_I pour confirmer leur identité.
+    \item Test des lectures sur les registres de données (nommés OUT\_X, OUT\_Y, OUT\_Z).
+\end{itemize}
+
+En position statique, l’accéléromètre renvoyait une valeur proche de 9.81 m/s² sur l’axe vertical, tandis que le gyroscope restait proche de zéro, ce qui est cohérent avec une position au repos.
+
+\vspace{1em}
+\subsubsection*{Choix des paramètres d’acquisition}
+
+Les paramètres d’acquisition sont définis par les registres de configuration \texttt{CTRL1\_XL} (pour l’accéléromètre) et \texttt{CTRL2\_G} (pour le gyroscope). Ces registres permettent de choisir la fréquence d’échantillonnage (de 12.5 Hz à 6.66 kHz), ainsi que la plage de mesure (par exemple, ±2 g, ±4 g pour l’accélération ; ±250 dps, ±500 dps pour la vitesse angulaire).
+
+En modifiant les valeurs écrites dans ces registres, on adapte le capteur à différents types de mouvements : une faible plage permet une meilleure précision pour des petits gestes, tandis qu’une grande plage est utile pour des mouvements rapides ou brusques.
+
+\vspace{1em}
+\subsubsection*{Filtrage des signaux bruts}
+
+Les données brutes issues des registres sont encodées sur 16 bits (2 octets par axe) et doivent être converties en unités physiques à l’aide de facteurs de conversion. Ces facteurs, dépendants de la plage de mesure sélectionnée, sont fournis dans la documentation du constructeur.
+
+Les fonctions Python ont été modifiées pour intégrer ces conversions automatiquement. En outre, les données ont été lissées grâce à des moyennes glissantes dans les scripts d’analyse pour réduire les effets du bruit de quantification.
+
+\vspace{1em}
+\subsubsection*{Acquisition et visualisation}
+
+Une fois le capteur correctement configuré, des mesures ont été effectuées à l’aide du script \texttt{get\_imu\_data.py}. En laissant la plaque d’essai statique, les lectures étaient stables et proches des valeurs théoriques. En déplaçant modérément la plaque, on a pu observer des variations nettes sur les axes X, Y et Z.
+
+Les acquisitions ont été enregistrées dans des fichiers CSV pour différentes configurations, puis analysées et tracées avec \texttt{plot\_imu\_data.py}. Le tracé des courbes a mis en évidence l’impact des paramètres d’acquisition sur la qualité des mesures : une fréquence plus élevée permet de mieux suivre les mouvements rapides, au prix d’un bruit plus important. Une amplitude plus large augmente la tolérance, mais diminue la résolution.
+
+Enfin, ces observations ont permis de déterminer les situations dans lesquelles il est pertinent d’ajuster les paramètres : des gestes amples et rapides nécessitent une plage étendue et un échantillonnage élevé, tandis qu’un suivi précis de petits mouvements bénéficiera d’une configuration plus fine et plus stable.
+
+\subsection{Capteur LiDAR (RPLiDAR A1M8)}
+
+\subsubsection*{Description et fonctionnement}
+
+Le capteur RPLiDAR A1M8 est un capteur de télémétrie laser 2D capable de balayer l’environnement sur 360° dans un plan horizontal. Contrairement à un LiDAR 3D, ce modèle ne fournit qu’un balayage dans un seul plan. Il émet un faisceau laser à faible puissance qui est réfléchi par les objets environnants. Le capteur mesure le temps nécessaire au retour du faisceau pour calculer la distance, en utilisant le principe du temps de vol.
+
+Le module est relié à une Raspberry Pi 4 via un port USB, ce qui simplifie grandement son intégration. Les données sont traitées à l’aide de la bibliothèque \texttt{rplidar-roboticia}, qui permet d’interagir avec le capteur, de récupérer les mesures en temps réel, et d’afficher les résultats sous forme graphique.
+
+\vspace{1em}
+\subsubsection*{Avantages et inconvénients}
+
+Le LiDAR RPLiDAR A1M8 présente plusieurs atouts. Il permet un balayage complet sur 360°, ce qui le rend très utile pour cartographier un espace ou détecter des objets dans toutes les directions autour de lui. Son format compact, sa compatibilité USB et la disponibilité d’une bibliothèque Python facilitent grandement son utilisation.
+
+Cependant, ses performances restent limitées en comparaison de modèles plus avancés : sa portée est restreinte, la qualité de mesure peut être influencée par les matériaux réfléchissants, et la résolution angulaire reste faible pour des applications de précision ou à grande distance. Enfin, comme tout LiDAR basé sur la réflexion, il peut être perturbé par des surfaces absorbantes ou trop brillantes.
+
+\vspace{1em}
+\subsubsection*{Sources de bruit et défauts techniques}
+
+Les mesures du LiDAR peuvent être perturbées par plusieurs facteurs : la réflexion dépend fortement de la nature de la surface (couleur, texture, inclinaison), et certaines surfaces diffusent ou absorbent le faisceau laser, provoquant une perte de qualité ou une mesure erronée. Les objets en mouvement rapide ou trop fins peuvent aussi être mal détectés. De plus, des points de faible qualité sont parfois retournés par le capteur, notamment lorsqu’aucune surface n’est détectée à l’angle correspondant.
+
+\vspace{1em}
+\subsubsection*{Calibration et configuration}
+
+Aucune calibration physique n’a été nécessaire. En revanche, une initialisation logicielle a été effectuée pour assurer le bon fonctionnement :
+
+\begin{itemize}
+    \item Installation du package \texttt{RPi.GPIO} et détection du port USB associé au capteur.
+    \item Définition des constantes de distance minimale et maximale dans le script \texttt{lidar.py}, en se basant sur les spécifications du constructeur.
+    \item Test de lecture via le script \texttt{single\_scan.py}, permettant d’effectuer un balayage complet à 360°.
+\end{itemize}
+
+Chaque mesure du LiDAR contient trois informations principales : l’angle (en degrés), la distance (en millimètres) et un indice de qualité. Les points sont ensuite convertis en coordonnées cartésiennes à l’aide d’une fonction de transformation polaire-plan (vue en BEV).
+
+\vspace{1em}
+\subsubsection*{Choix des paramètres d’acquisition}
+
+Le capteur fonctionne avec une fréquence d’acquisition par défaut de 5.5 Hz et une résolution angulaire moyenne d’environ 1°. La distance minimale mesurable est de l’ordre de 150 mm, tandis que la portée maximale atteint environ 12 mètres. La précision annoncée est d’environ 1 à 2 \% de la distance mesurée, mais cela peut varier fortement selon la qualité de la réflexion.
+
+Des fonctions de filtrage ont été implémentées dans le fichier \texttt{lidar.py}, permettant de :
+\begin{itemize}
+    \item Supprimer les points de faible qualité.
+    \item Filtrer les mesures en dehors d’un intervalle angulaire défini.
+\end{itemize}
+
+Cela permet de se concentrer sur des zones spécifiques de la scène ou d’éliminer les points douteux lors des acquisitions.
+
+\vspace{1em}
+\subsubsection*{Filtrage et traitement des mesures}
+
+Les données issues du LiDAR peuvent être bruitées ou incomplètes. Pour améliorer la lisibilité des nuages de points, plusieurs fonctions ont été développées :
+
+\begin{itemize}
+    \item \textbf{Filtrage de la qualité} : exclusion des mesures ayant un indice de qualité trop faible.
+    \item \textbf{Filtrage angulaire} : sélection des points compris dans un intervalle d’angles défini par l’utilisateur.
+    \item \textbf{Conversion polaire-cartésien} : transformation des mesures (angle, distance) en coordonnées (x, y) dans un repère 2D.
+\end{itemize}
+
+Grâce à ces outils, il est possible de visualiser efficacement les données sur un graphique, facilitant l'interprétation spatiale.
+
+\vspace{1em}
+\subsubsection*{Précision et validation expérimentale}
+
+Des expériences ont été réalisées pour vérifier l’exactitude des mesures. Une feuille blanche a été positionnée à exactement 25 cm devant le capteur, et les mesures collectées via le script \texttt{measure\_distance.py} ont permis d’obtenir une distance estimée très proche de la valeur réelle. L’écart-type observé sur plusieurs mesures permet de confirmer la stabilité du capteur dans des conditions idéales.
+
+Les tests ont été répétés avec d’autres matériaux (carton, métal, vêtements), montrant une dépendance nette entre la nature de la surface et la qualité du signal. Les objets foncés ou absorbants (comme les tissus noirs) génèrent des distances erronées ou incomplètes.
+
+À plus grande distance (1 mètre, 2 mètres...), les mesures restent cohérentes, mais la dispersion augmente légèrement. Pour maximiser la fiabilité des mesures, il est recommandé d’éviter les angles obliques et les surfaces absorbantes.
+
+\vspace{1em}
+\subsubsection*{Conclusion sur l’usage du LiDAR}
+
+Le RPLiDAR A1M8 s’avère être un outil performant pour cartographier un espace en 2D, détecter des obstacles et estimer des distances avec une bonne précision à courte portée. Son usage est particulièrement adapté aux environnements fermés, bien éclairés et dotés de surfaces diffuses. Il constitue une solution légère et abordable pour des projets de robotique mobile ou d’analyse spatiale simple.
