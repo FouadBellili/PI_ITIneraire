@@ -38,6 +38,9 @@ def quitter_strava():
     button.cleanup()
     led.off()
     led.cleanup()
+
+    analyse_donnees()
+
     exit()
 
 def acquisition_strava():
@@ -77,6 +80,9 @@ def toggle_acquisition():
         acquisition_strava()
     else:
         quitter_strava()
+
+def analyse_donnees():
+    pass
 
 if __name__ == "__main__":
     imu_proc = None
