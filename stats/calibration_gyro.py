@@ -26,13 +26,14 @@ class GyroData:
         return gyro_datas[min_index]
 
 
-path = "../capt/data/gyroscope"
-gyro_datas = [GyroData(os.path.join(path, data_path)) for data_path in os.listdir("../capt/data/gyroscope")]
-
-for gyro in gyro_datas:
-    print(gyro.mean)
-    gyro.print_params()
-    print("-------------------")
-
-
-GyroData.calculate_best_calibration(gyro_datas).print_params()
+if __name__ == "__main__":
+    path = "../capt/data/gyroscope"
+    gyro_datas = [GyroData(os.path.join(path, data_path)) for data_path in os.listdir("../capt/data/gyroscope")]
+    
+    for gyro in gyro_datas:
+        print(gyro.mean)
+        gyro.print_params()
+        print("-------------------")
+    
+    
+    GyroData.calculate_best_calibration(gyro_datas).print_params()
