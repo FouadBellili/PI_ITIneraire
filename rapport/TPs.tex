@@ -51,23 +51,20 @@ Ces facteurs sont à prendre en compte lors de l’analyse des données, surtout
 \vspace{1em}
 \subsubsection*{Calibration effectuée}
 
+Afin de pouvoir exploiter les données du GPS, nous avons utilisé le protocole I2C. Pour cela, nous avons  utiliser la commande \texttt{i2cdetect} afin de trouver les périphériques connectés à la carte. Ensuite, un programme s'occupe de lire la trame NMEA afin de récupérer et convertir les coordonnées au format \textbf{Degrés Décimaux (DD)}. 
 
-Bien qu’aucune calibration matérielle n’ait été nécessaire, une calibration logicielle a été réalisée :
+Pour calibrer le système nous avons dans un premier temps récupéré des données via ce capteur GPS mais aussi via un téléphone (considéré comme parfait). Ensuite, pour connaitre l'erreur statique de ce capteur, nous avons étudié la différence moyenne entre nos données et les références pour la latitude mais aussi pour la longitude.
 
-\begin{itemize}
-    \item \textbf{Détection I2C} : vérification des adresses des périphériques connectés.
-    \item \textbf{Filtrage par constellation} : test des trames issues des systèmes GPS, BEIDOU et GLONASS.
-    \item \textbf{Analyse visuelle} : les coordonnées ont été affichées sur une carte avec \texttt{folium} pour valider leur cohérence.
-\end{itemize}
-
-Les expérimentations ont montré une précision de 3 à 10 mètres en extérieur, la constellation GPS étant la plus stable.
+Afin de corriger cette erreur, nous soustrayons le résultat obtenu à l'ensemble des futurs données. 
 
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
-Le système a été configuré pour effectuer une acquisition par seconde, ce qui assure un bon compromis entre précision temporelle et volume de données.
+En ce qui concerne le GPS, nous ne pouvons pas configurer les paramètres d'acqusition. Par défaut Le système effectue une acquisition par seconde. Cependant, cela n'empêche pas d'assurer un bon compromis entre précision temporelle et volume de données. En effet, au vu de l'utilité de ce capteur (pour de la marche), une acquisition par seconde reste satisfaisant. 
 
-Les coordonnées ont été stockées au format \textbf{Degrés Décimaux (DD)}, plus adapté aux calculs de distance et à la cartographie. Le format CSV a été utilisé pour l’enregistrement, facilitant ainsi l’analyse postérieure des données.
+Ensuite, nous avons choisit d'utiliser le format de coordonnées \textbf{Degrés Décimaux (DD)}, car il est plus adapté aux calculs de distance et à la cartographie. 
+
+Finalement, le format CSV a été utilisé pour l’enregistrement, facilitant ainsi l’analyse postérieure des données.
 
 \vspace{1em}
 \subsubsection*{Filtrage des signaux bruts}
@@ -75,68 +72,57 @@ Les coordonnées ont été stockées au format \textbf{Degrés Décimaux (DD)}, 
 Un traitement logiciel a été mis en place pour filtrer les données :
 
 \begin{itemize}
-    \item Seules les trames NMEA valides ont été conservées (vérification par checksum).
-    \item Les trames ont été sélectionnées selon leur constellation d’origine.
-    \item Les points aberrants (valeurs nulles, sauts de position) ont été écartés.
+    \item Seules les trames NMEA valides ont été conservées.
+    \item Les points aberrants (valeurs nulles, sauts de position) ont été écartés. Nous vous expliquerons plus en détail notre méthode dans la partie sur le traitement des données.
 \end{itemize}
 
-Les données ainsi nettoyées ont été visualisées sur carte via \texttt{folium}. La trajectoire obtenue est globalement fidèle au parcours réel, bien que quelques imprécisions subsistent par endroits.
+Les données ainsi nettoyées peuvent être visualisées sur carte via \texttt{folium}. La trajectoire obtenue est globalement fidèle au parcours réel, bien que quelques imprécisions subsistent par endroits.
 
 \subsection{Accéléromètre et Gyroscope (MinIMU-9 v6)}
 
 \subsubsection*{Description et fonctionnement}
 
-Le capteur MinIMU-9 v6 est une centrale inertielle miniature intégrant deux composants : un accéléromètre et gyroscope \textbf{LSM6DSO}, ainsi qu’un magnétomètre \textbf{LIS3MDL}. Ces deux éléments communiquent indépendamment via le bus I2C et possèdent donc des adresses distinctes. Dans le cadre de ce TP, nous avons principalement travaillé avec le LSM6DSO, responsable de la mesure de l’accélération linéaire et de la vitesse angulaire.
+Le capteur MinIMU-9 v6 est une centrale inertielle miniature intégrant deux composants : un accéléromètre et un gyroscope \textbf{LSM6DSO}, ainsi qu’un magnétomètre \textbf{LIS3MDL}. Ces deux éléments communiquent indépendamment via le bus I2C et possèdent donc des adresses distinctes. Dans le cadre de notre TP, nous avons principalement travaillé avec le LSM6DSO, responsable de la mesure de l’accélération linéaire et de la vitesse angulaire.
 
 La communication se fait en lisant et écrivant des valeurs dans une mémoire interne de 256 registres. Chaque registre peut être dédié à la configuration ou à l’acquisition des données. L’identification initiale des périphériques a été réalisée à l’aide du registre WHO\_AM\_I, permettant de confirmer la connexion des capteurs à la Raspberry Pi via l’outil \texttt{i2cdetect} et \texttt{i2cget}.
 
 \vspace{1em}
 \subsubsection*{Avantages et inconvénients}
 
-Le MinIMU-9 v6 se distingue par son intégration compacte et sa richesse fonctionnelle. Il permet d’obtenir en temps réel des mesures précises sur les mouvements et rotations de l’objet auquel il est fixé. Grâce à sa double interface I2C, il est possible d’interroger séparément l’accéléromètre/gyroscope et le magnétomètre.
+Le MinIMU-9 v6 se distingue par son intégration compacte et sa richesse fonctionnelle. Il permet d’obtenir en temps réel des mesures pertinentes sur les mouvements et rotations de l’objet auquel il est fixé. Grâce à sa double interface I2C, il est possible d’interroger séparément l’accéléromètre/gyroscope et le magnétomètre.
 
-En revanche, ce capteur nécessite une configuration logicielle rigoureuse pour fonctionner correctement. Une mauvaise initialisation des registres ou une mauvaise interprétation des données peut conduire à des lectures erronées. De plus, le bruit est relativement élevé à basse fréquence, ce qui peut nécessiter un filtrage logiciel.
+En revanche, ce capteur nécessite une configuration logicielle rigoureuse pour fonctionner correctement. En effet, une mauvaise initialisation des registres peut conduire à une mauvaise acquistion voir un disfonctionnement du système. De plus, ce sont des capteurs très sensibles. Ainsi, le bruit et les erreurs statiques peuvent être relativement élevés, ce qui peut conduire à une mauvaise interpretation des données.
 
 \vspace{1em}
 \subsubsection*{Sources de bruit et défauts techniques}
 
-Les mesures issues du LSM6DSO sont sensibles au bruit thermique et électrique, surtout lorsque le capteur est utilisé sans blindage ni isolation mécanique. L’environnement de test, incluant les vibrations de la plaque d’essai ou les interférences proches (alimentation, composants actifs), peut également générer des perturbations. À cela s’ajoute le bruit inhérent à la numérisation sur 16 bits, qui limite la résolution effective dans certains cas.
+De manière générale, les mesures issues de l'IMU sont impactées par l'environnement dans lequel le capteur est utilisé. En effet, un environnement incluant des vibrations de la plaque d’essai peuvent fausser les données de l'accéléromètre ou le gyroscope. Dans un second temps, les environnement incluant de fortes interférences magnétiques peuvent générer des perturbations sur le magnétomètre.
 
 \vspace{1em}
 \subsubsection*{Calibration effectuée}
 
-Une calibration logicielle a été mise en œuvre pour garantir la fiabilité des données :
+La calibration d'un IMU est en général pluôt complexe, car il est assez rare d'avoir une référence à disposition. C'est pour cela que nous avons seulement calibré le gyroscope. Bien qu'il soit assez simple de calibrer ce composant, cela reste une étape cruciale car c'est un composant clé dans la fusion de données, en évitant toute dérive. 
 
-\begin{itemize}
-    \item Détection des adresses I2C des deux composants (LSM6DSO et LIS3MDL).
-    \item Vérification des registres WHO\_AM\_I pour confirmer leur identité.
-    \item Test des lectures sur les registres de données (nommés OUT\_X, OUT\_Y, OUT\_Z).
-\end{itemize}
-
-En position statique, l’accéléromètre renvoyait une valeur proche de 9.81 m/s² sur l’axe vertical, tandis que le gyroscope restait proche de zéro, ce qui est cohérent avec une position au repos.
+Pour cela, nous avons fait des acquisition avec le gyrscope de manière statique. Dans la théorie, la vitesse de rotation autour de chaque axe doit alors être nulle. En faisant la moyenne de ces acquisitions, nous avons alors pu trouver l'erreur statique de ce capteur. 
 
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
 Les paramètres d’acquisition sont définis par les registres de configuration \texttt{CTRL1\_XL} (pour l’accéléromètre) et \texttt{CTRL2\_G} (pour le gyroscope). Ces registres permettent de choisir la fréquence d’échantillonnage (de 12.5 Hz à 6.66 kHz), ainsi que la plage de mesure (par exemple, ±2 g, ±4 g pour l’accélération ; ±250 dps, ±500 dps pour la vitesse angulaire).
 
-En modifiant les valeurs écrites dans ces registres, on adapte le capteur à différents types de mouvements : une faible plage permet une meilleure précision pour des petits gestes, tandis qu’une grande plage est utile pour des mouvements rapides ou brusques.
+En modifiant les valeurs écrites dans ces registres, nous pouvons alors adapter le capteur à différents types de mouvements : une faible plage permet une meilleure précision pour des petits gestes, tandis qu’une grande plage est utile pour des mouvements rapides ou brusques. En ce qui concerne la fréquence d'échantillonnage, une grande fréquence permettera d'avoir une grande précision mais prendra plus de mémoire et sera plus demandeur en calculs. En revanche, une faible fréquence d'acquisition sera moins précise, mais nous donnera moins de données à traiter.
 
-\vspace{1em}
-\subsubsection*{Filtrage des signaux bruts}
+Dans le cadre de notre utilisation, il parait évident que nous n'avons pas besoin d'une grand plage de mesure ainsi que d'une grande fréquence d'acquisition. En effet, à l'échelle d'un humain, nous ne ferons jamais de gestes rapides ou brusques. De plus, notre système qui s'occupe de traiter les données n'est pas d'une puissance infinie, ainsi, nous voulons traiter le moins de données possibles.
 
-Les données brutes issues des registres sont encodées sur 16 bits (2 octets par axe) et doivent être converties en unités physiques à l’aide de facteurs de conversion. Ces facteurs, dépendants de la plage de mesure sélectionnée, sont fournis dans la documentation du constructeur.
+Pour nous assurer que nous ne faisions pas d'erreur, nous avons tout de même fait des acquisitions statiques avec des fréquences différentes de déterminer si le gyroscope est plus ou moins sensible au changement de fréquence. Le résultat de notre analyse nous à permis de confirmer que cela n'avait pas d'impact.
 
-Les fonctions Python ont été modifiées pour intégrer ces conversions automatiquement. En outre, les données ont été lissées grâce à des moyennes glissantes dans les scripts d’analyse pour réduire les effets du bruit de quantification.
 
 \vspace{1em}
 \subsubsection*{Acquisition et visualisation}
 
 Une fois le capteur correctement configuré, des mesures ont été effectuées à l’aide du script \texttt{get\_imu\_data.py}. En laissant la plaque d’essai statique, les lectures étaient stables et proches des valeurs théoriques. En déplaçant modérément la plaque, on a pu observer des variations nettes sur les axes X, Y et Z.
 
-Les acquisitions ont été enregistrées dans des fichiers CSV pour différentes configurations, puis analysées et tracées avec \texttt{plot\_imu\_data.py}. Le tracé des courbes a mis en évidence l’impact des paramètres d’acquisition sur la qualité des mesures : une fréquence plus élevée permet de mieux suivre les mouvements rapides, au prix d’un bruit plus important. Une amplitude plus large augmente la tolérance, mais diminue la résolution.
-
-Enfin, ces observations ont permis de déterminer les situations dans lesquelles il est pertinent d’ajuster les paramètres : des gestes amples et rapides nécessitent une plage étendue et un échantillonnage élevé, tandis qu’un suivi précis de petits mouvements bénéficiera d’une configuration plus fine et plus stable.
+Les acquisitions ont été enregistrées dans des fichiers CSV pour différentes configurations, puis analysées et tracées avec \texttt{plot\_imu\_data.py}.
 
 \subsection{Capteur LiDAR (RPLiDAR A1M8)}
 
@@ -151,7 +137,7 @@ Le module est relié à une Raspberry Pi 4 via un port USB, ce qui simplifie gra
 
 Le LiDAR RPLiDAR A1M8 présente plusieurs atouts. Il permet un balayage complet sur 360°, ce qui le rend très utile pour cartographier un espace ou détecter des objets dans toutes les directions autour de lui. Son format compact, sa compatibilité USB et la disponibilité d’une bibliothèque Python facilitent grandement son utilisation.
 
-Cependant, ses performances restent limitées en comparaison de modèles plus avancés : sa portée est restreinte, la qualité de mesure peut être influencée par les matériaux réfléchissants, et la résolution angulaire reste faible pour des applications de précision ou à grande distance. Enfin, comme tout LiDAR basé sur la réflexion, il peut être perturbé par des surfaces absorbantes ou trop brillantes.
+Cependant, ses performances restent limitées en comparaison de modèles plus avancés. D'abord, sa portée est restreinte et la résolution angulaire reste faible pour des applications de précision ou à grande distance. Ensuite, comme tout LiDAR basé sur la réflexion, la qualité de mesure peut être perturbée par des surfaces absorbantes ou trop brillantes.
 
 \vspace{1em}
 \subsubsection*{Sources de bruit et défauts techniques}
@@ -161,7 +147,7 @@ Les mesures du LiDAR peuvent être perturbées par plusieurs facteurs : la réfl
 \vspace{1em}
 \subsubsection*{Calibration et configuration}
 
-Aucune calibration physique n’a été nécessaire. En revanche, une initialisation logicielle a été effectuée pour assurer le bon fonctionnement :
+Aucune calibration physique nest pas nécessaire. En revanche, une initialisation logicielle pemret d'assurer son bon fonctionnement :
 
 \begin{itemize}
     \item Installation du package \texttt{RPi.GPIO} et détection du port USB associé au capteur.
@@ -174,28 +160,19 @@ Chaque mesure du LiDAR contient trois informations principales : l’angle (en d
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
-Le capteur fonctionne avec une fréquence d’acquisition par défaut de 5.5 Hz et une résolution angulaire moyenne d’environ 1°. La distance minimale mesurable est de l’ordre de 150 mm, tandis que la portée maximale atteint environ 12 mètres. La précision annoncée est d’environ 1 à 2 \% de la distance mesurée, mais cela peut varier fortement selon la qualité de la réflexion.
-
-Des fonctions de filtrage ont été implémentées dans le fichier \texttt{lidar.py}, permettant de :
-\begin{itemize}
-    \item Supprimer les points de faible qualité.
-    \item Filtrer les mesures en dehors d’un intervalle angulaire défini.
-\end{itemize}
-
-Cela permet de se concentrer sur des zones spécifiques de la scène ou d’éliminer les points douteux lors des acquisitions.
+Bien que nous n'ayons pas eu besoins d'utiliser ce capteur durant ce projet, durant le TP nous avons pu voir que le capteur fonctionne avec une fréquence d’acquisition par défaut de 5.5 Hz et une résolution angulaire moyenne d’environ 1°. La distance minimale mesurable est de l’ordre de 150 mm, tandis que la portée maximale atteint environ 12 mètres. La précision annoncée est d’environ 1 à 2 \% de la distance mesurée, mais cela peut varier fortement selon la qualité de la réflexion.
 
 \vspace{1em}
 \subsubsection*{Filtrage et traitement des mesures}
 
-Les données issues du LiDAR peuvent être bruitées ou incomplètes. Pour améliorer la lisibilité des nuages de points, plusieurs fonctions ont été développées :
+Les données issues du LiDAR peuvent être bruitées. Pour améliorer la lisibilité des nuages de points ou permettre de personnaliser l'acquisition de données, nous avons pu mettre en place plusieurs fonctions permettant de :
 
 \begin{itemize}
-    \item \textbf{Filtrage de la qualité} : exclusion des mesures ayant un indice de qualité trop faible.
-    \item \textbf{Filtrage angulaire} : sélection des points compris dans un intervalle d’angles défini par l’utilisateur.
-    \item \textbf{Conversion polaire-cartésien} : transformation des mesures (angle, distance) en coordonnées (x, y) dans un repère 2D.
+    \item \textbf{Filtrer selon la qualité du point} : exclusion des mesures ayant un indice de qualité trop faible.
+    \item \textbf{Filtrer selon l'angle du LIDAR} : sélection des points compris dans un intervalle d’angles défini par l’utilisateur.
+    \item \textbf{Afficher nos mesures} : transformation des mesures (angle, distance) en coordonnées (x, y) dans un repère 2D.
 \end{itemize}
 
-Grâce à ces outils, il est possible de visualiser efficacement les données sur un graphique, facilitant l'interprétation spatiale.
 
 \vspace{1em}
 \subsubsection*{Précision et validation expérimentale}
@@ -209,4 +186,4 @@ Les tests ont été répétés avec d’autres matériaux (carton, métal, vête
 \vspace{1em}
 \subsubsection*{Conclusion sur l’usage du LiDAR}
 
-Le RPLiDAR A1M8 s’avère être un outil performant pour cartographier un espace en 2D, détecter des obstacles et estimer des distances avec une bonne précision à courte portée. Son usage est particulièrement adapté aux environnements fermés, bien éclairés et dotés de surfaces diffuses. Il constitue une solution légère et abordable pour des projets de robotique mobile ou d’analyse spatiale simple.
+Bien que le RPLiDAR A1M8 s’avère être un outil performant pour cartographier un espace en 2D, détecter des obstacles et estimer des distances avec une bonne précision à courte portée, son usage n'est pas adapté aux environnements ouvertsc ou mal éclairés. Dans le cadre de notre projet, il n'apparait donc pas comme une solution afin d'améliorer la précision de notre GPS.

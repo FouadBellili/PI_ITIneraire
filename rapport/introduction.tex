@@ -1,16 +1,16 @@
 \chapter{Introduction}
 
 \section{Contexte}
-Les applications de suivi sportif sont aujourd’hui largement répandues, à l’image de Strava, qui permet aux utilisateurs de suivre et d'analyser leurs activités sportives. Cependant, ces applications dépendent fortement du GPS, qui peut présenter des limites dans certains environnements (zones urbaines denses, forêts, etc.). Ce projet a pour but de concevoir une alternative embarquée basée sur une combinaison de capteurs pour améliorer la précision de la localisation.
-
-\section{Objectifs du projet}
-L’objectif de ce projet est de développer un système embarqué capable d’estimer la trajectoire d’un utilisateur en déplacement à pied. Le système devra être capable de :
+Durant la 3ème année de notre cursus à l'INSA Rouen Normandie, nous devons effectuer un projet Intégratif (PI). Celui-ci a pour but de mettre en pratique l'ensemble des compétences que nous avons vu en cours. Ici, nous devons mettre en place un système d'acquisition permettant l'estimation de trajectoire d'un parcours. Pour cela, nous pouvons définir un cahier des charges comme suit:
 \begin{itemize}
-  \item Estimer la position en temps réel à partir de données multi-capteurs ;
-  \item Enregistrer et afficher le parcours sur une carte OpenStreetMap ;
-  \item Proposer des fonctionnalités supplémentaires utiles à la pratique sportive ;
-  \item Fournir une analyse rigoureuse de la qualité des estimations obtenues.
+  \item Les capteurs et les données recupérées doivent être en accord avec la finalité du projet (pas de capteurs inutils et des capteurs biens calibrés);
+  \item Le système doit pouvoir récupérer des données exploitables avec une bonne fréquence d'acquisition;
+  \item Le système doit effectuer un pré-traitement des données;
+  \item Le système doit pouvoir synchroniser les données;
+  \item Le système doit fusioner et exploiter les données;
+  \item Les résultats doivent pouvoir être enregistrés et affichés sur une carte OpenStreetMap ;
+  \item Le système doit proposer des fonctionnalités supplémentaires utiles ou divertissantes;
 \end{itemize}
 
 \section{Organisation du rapport}
-Ce rapport est structuré comme suit : le Chapitre 2 présente les capteurs utilisés ; le Chapitre 3 décrit le système d’acquisition ; le Chapitre 4 détaille la fusion de données ; le Chapitre 5 analyse les performances obtenues ; le Chapitre 6 présente les fonctionnalités supplémentaires développées ; et enfin, le Chapitre 7 conclut le rapport.
+Afin de vous présenter notre travail, nous découperons ce rapport en plusieurs parties. Dans un premier temps, nous vous présenterons les capteurs que nous avons utilisé ainsi que nos choix pour les paramétrer au mieux. Ensuite, nous vous décrirons le système d’acquisition et vous détaillerons les grandes étapes de la fusion de données. Après cela, nous vous présenterons les analyses des performances que nous avons obtenues aisni que notre méthode de traitement des données. Pour finir, nous vous présenterons les fonctionnalités supplémentaires que nous avons développées.

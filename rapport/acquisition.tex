@@ -1,19 +1,15 @@
 \chapter{Système d’acquisition}
 
-\section{Architecture du système}
-Le système est construit autour d’une Raspberry Pi 4 qui centralise les acquisitions des capteurs. Les données sont stockées localement et un traitement en temps réel permet une estimation dynamique.
 
-\section{Montage électronique}
-Les capteurs sont connectés via les ports GPIO, I2C et USB. Un bouton poussoir permet de lancer l’acquisition, une LED et un buzzer confirment le statut du système.
+\section{Montage électronique et Description du système}
 
-\section{Description du produit}
-L’utilisateur peut démarrer l’enregistrement de son activité en appuyant sur un bouton. À la fin, la trajectoire est visualisable sur OpenStreetMap.
+Tout d'abord, le système est construit autour d’une Raspberry Pi 4 qui centralise les acquisitions des capteurs. Ceux-ci sont connectés via les ports GPIO et I2C, ce qui permet de faciliter la communication. Notre programme permet lancer l’acquisition à l'aide d'un bouton poussoir, une LED confirme alors le bon fonctionnement du système. Les données récupérées sont stockées localement et traitées directement avec la carte. Cela permet à d'éviter toute manipulation des données par l'utilisateur. Après que les données aient été traitées, synchronisées, fusionées et exploitées, le programme affiche la trajectoire sur OpenStreetMap.
 
 \section{Synchronisation des capteurs}
 Un horodatage logiciel synchronise les données. Des tests ont permis de réduire les décalages entre acquisitions GPS et IMU à moins de 10 ms.
 
 \section{Choix des paramètres d’acquisition}
-Le GPS est échantillonné à 1 Hz, l’IMU à 100 Hz et le LiDAR à 10 Hz. Ces fréquences ont été choisies en fonction des compromis entre précision et consommation d’énergie.
+Le GPS est échantillonné à 1 Hz, l’IMU à 100 Hz. Ces fréquences ont été choisies en fonction des compromis entre précision et consommation d’énergie.
 
 \section{Filtrage des signaux bruts}
 Un filtre passe-bas est appliqué aux données de l’IMU, et des techniques de moyennage sont utilisées pour le GPS afin de réduire le bruit.
