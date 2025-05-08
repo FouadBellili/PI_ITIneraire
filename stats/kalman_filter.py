@@ -1,6 +1,8 @@
 from filterpy.kalman import KalmanFilter
-from numpy as np
+import numpy as np
 from scipy.spatial.transform import Rotation as R
+import pandas as pd
+from convert_latlong_to_xyz import convert
 
 
 def normalize(v):
@@ -21,25 +23,25 @@ def R_body_to_NED(accel, mag):
 
 
 def R_NED_to_earth(lat_deg, lon_deg):
-    lat = np.radian(lat_deg)
-    lon = np.radian(lon_deg)
+    lat = np.radians(lat_deg)
+    lon = np.radians(lon_deg)
 
-    R_NED_to_earth = np.array([
+    m_R_NED_to_earth = np.array([
         [-np.sin(lat)*np.cos(lon), -np.sin(lon), -np.cos(lat)*np.cos(lon)],
         [-np.sin(lat)*np.sin(lon), np.cos(lon), -np.cos(lat)*np.sin(lon)],
         [np.cos(lat), 0, -np.sin(lat)]
     ])
 
-    return R_NED_to_earth
+    return m_R_NED_to_earth
 
 
-def R_body_to_earth(accel,mag,lat,lon):
-    R_body_to_NED = R_body_to_NED(accel, mag)
-    R_NED_to_earth = R_NED_to_earth(lat,lon)
+def R_body_to_earth(accel,mag,lat_deg,lon_deg):
+    m_R_body_to_NED = R_body_to_NED(accel, mag)
+    m_R_NED_to_earth = R_NED_to_earth(lat_deg,lon_deg)
 
-    R_body_to_earth = R_NED_to_earth @ R_body_to_NED
+    m_R_body_to_earth = m_R_NED_to_earth @ m_R_body_to_NED
 
-    return R_body_to_earth
+    return m_R_body_to_earth
 
 def update_orientation(accel, mag, lat_deg, lon_deg, gyro, dt):
     
@@ -47,5 +49,134 @@ def update_orientation(accel, mag, lat_deg, lon_deg, gyro, dt):
     
     q_current = R.from_matrix(R_body_to_earth)
     angle = np.linalg.norm(gyro) * dt
+
+def project_point_on_sphere(point, old_radius, new_radius):
+    """
+    Projette un point situé sur une sphère de rayon `old_radius` sur une sphère de rayon `new_radius`.
+    
+    :param point: tuple ou liste de 3 coordonnées (x, y, z)
+    :param old_radius: rayon de la sphère initiale
+    :param new_radius: rayon de la sphère cible
+    :return: tuple des nouvelles coordonnées (x', y', z')
+    """
+    point = np.array(point)
+    norm = np.linalg.norm(point)
+    
+    if not np.isclose(norm, old_radius):
+        raise ValueError(f"Le point ne semble pas être sur la sphère de rayon {old_radius}. Norme = {norm}")
+    
+    scale = new_radius / old_radius
+    new_point = scale * point
+    return tuple(new_point)
+
+def point_apres_rotation_et_deplacement(point_repere_imu, matrice_rota_imu_terre, point_repere_terre):
+    return matrice_rota_imu_terre@point_repere_imu + point_repere_terre
+
+
+
+#ligne 5 de boucle1 dumont et donnees synchronisees
+# accel = np.array([-0.9761219999999999,-0.053436,-0.290665])
+# mag = np.array([0.20140309850920785,-0.03390821397252265,0.19073370359543992])
+#ligne 57 imu2
+accel = np.array([-1.014064,0.11022699999999999,-0.02257])
+mag = np.array([0.2318035662087109,-0.16749488453668518,-0.08477053493130664])
+lat_deg = 49.38424486666667
+lon_deg = 1.06876165
+
+rbodytoearth = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+
+rouen = [4146.040147659082, 77.34675668968164, 4835.4181384062995]
+rouen_sur_sphere_1 = project_point_on_sphere(rouen, 6370, 1)
+
+
+accel_ecef = point_apres_rotation_et_deplacement(accel, rbodytoearth, rouen_sur_sphere_1)
+print("gravite rotation et deplacée sur rouen : ", tuple(accel_ecef))
+
+nord_ecef = point_apres_rotation_et_deplacement(mag, rbodytoearth, rouen_sur_sphere_1)
+print("nord rotation et deplacé sur rouen : ", tuple(nord_ecef))
+
+
+def init_kf(dt):
+    kf = KalmanFilter(dim_x=6, dim_z=3, dim_u=3)
+    kf.P *= 500.  # forte incertitude initiale
+    kf.R = np.eye(3) * 9     # bruit GPS (écart-type ~3 m)
+    kf.Q = np.eye(6) * 0.1   # bruit du modèle (process noise)
+    kf.x = np.zeros(6)
+    update_matrices_kf_dt(kf, dt)
+
+    return kf
+
+def update_matrices_kf_dt(kf, dt):
+    
+    kf.F = np.array([
+        [1, 0, 0, dt, 0, 0],
+        [0, 1, 0, 0, dt, 0],
+        [0, 0, 1, 0, 0, dt],
+        [0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 1, 0],
+        [0, 0, 0, 0, 0, 1],
+    ])
+
+    kf.B = np.array([
+        [0.5*dt**2, 0, 0],
+        [0, 0.5*dt**2, 0],
+        [0, 0, 0.5*dt**2],
+        [dt, 0, 0],
+        [0, dt, 0],
+        [0, 0, dt],
+    ])
+
+    kf.H = np.array([
+        [1, 0, 0, 0, 0, 0],
+        [0, 1, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0],
+    ])
+
+def predict():
+    imu = pd.read_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
+    gps = pd.read_csv("donnees_synchronisees.csv")
+    n, p = imu.shape
+    dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
+    kf = init_kf(dt)
+    tab_predictions_pos = []
+    tab_predictions_vit = []
+    tab_pos_reelles = []
+    for i in range(1, 10000):
+        lat_deg = gps.iloc[i]['Latitude']
+        lon_deg = gps.iloc[i]['Longitude']
+        accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
+        mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
+        matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+        coord = np.array(convert(lat_deg, lon_deg))
+        accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord)
+
+        kf.predict(u=accel)
+        kf.update(coord)
+
+        tab_predictions_pos.append(kf.x[0:3])
+        tab_predictions_vit.append(kf.x[3:6])
+        tab_pos_reelles.append(coord)
+
+        dt = imu.iloc[i+1]['Timestamp'] - imu.iloc[i]['Timestamp']
+        update_matrices_kf_dt(kf, dt)
+    return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
+
+
+
+pospred, vitpred, posreel = predict()
+pospred = np.array(pospred)
+print("jfkldsjflkdsmklf")
+vitpred = np.array(vitpred)
+posreel = np.array(posreel)
+df = pd.DataFrame({
+    'positions_pred_x': pospred[:,0],
+    'positions_pred_y': pospred[:,1],
+    'positions_pred_z': pospred[:,2],
+    'pos_reel_x': posreel[:,0],
+    'pos_reel_y': posreel[:,1],
+    'pos_reel_z': posreel[:,2]
+})
+df.to_csv("resultats_kalman.csv", index=False)
+
 
     

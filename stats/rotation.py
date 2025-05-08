@@ -10,6 +10,25 @@ import math
 def normalize(a):
     return a /np.linalg.norm(a)
 
+def project_point_on_sphere(point, old_radius, new_radius):
+    """
+    Projette un point situé sur une sphère de rayon `old_radius` sur une sphère de rayon `new_radius`.
+    
+    :param point: tuple ou liste de 3 coordonnées (x, y, z)
+    :param old_radius: rayon de la sphère initiale
+    :param new_radius: rayon de la sphère cible
+    :return: tuple des nouvelles coordonnées (x', y', z')
+    """
+    point = np.array(point)
+    norm = np.linalg.norm(point)
+    
+    if not np.isclose(norm, old_radius):
+        raise ValueError(f"Le point ne semble pas être sur la sphère de rayon {old_radius}. Norme = {norm}")
+    
+    scale = new_radius / old_radius
+    new_point = scale * point
+    return tuple(new_point)
+
 u = np.array([0.20140309850920785,-0.03390821397252265,0.19073370359543992])
 v = np.array([-0.9761219999999999,-0.053436,-0.290665])
 
@@ -33,6 +52,9 @@ matrice_rotation = np.array([
 unorme = normalize(unorme)
 troisiemeaxe = normalize(troisiemeaxe)
 v = normalize(v)
+u = normalize(u)
+print("nord : ", u)
+print("gravité : ", v)
 print(unorme, troisiemeaxe, v)
 matrice_repere = np.array([unorme, troisiemeaxe, v])
 
@@ -41,8 +63,17 @@ nouveau_repere = matrice_rotation@matrice_repere
 print("la")
 print(matrice_rotation@np.array([-0.98, -0.053, -0.29]))
 
+print("nouveau repère : ")
 for i in range(3):
-    print(nouveau_repere[:,i])
+    print(tuple(nouveau_repere[:,i]))
+
+rouen = [4146.040147659082, 77.34675668968164, 4835.4181384062995]
+rouen_sur_sphere_1 = project_point_on_sphere(rouen, 6370, 1)
+print("rouen normalise : ",rouen_sur_sphere_1)
+
+accel_l_5 = [-0.9761219999999999,-0.053436,-0.290665]
+accel_l_5_ecef = matrice_rotation@accel_l_5 + rouen_sur_sphere_1
+print("gravite rotation et deplacée sur rouen : ", tuple(accel_l_5_ecef))
 
 
 
