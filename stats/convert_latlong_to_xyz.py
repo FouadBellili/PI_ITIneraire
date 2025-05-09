@@ -9,6 +9,8 @@ def convert(lat, long):
     z = r * math.cos(theta)
     return [x, y, z]
 
-lat = 49.38424486666667
-long = 1.06876165
-print(convert(lat, long))
+def convert_xyz_to_latlon(x, y, z):
+    r = math.sqrt(x**2 + y**2 + z**2)
+    lat = 90 - math.degrees(math.acos(z / r))
+    lon = math.degrees(math.atan2(y, x))
+    return [lat, lon]
