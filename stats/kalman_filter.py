@@ -98,10 +98,15 @@ print("nord rotation et deplacé sur rouen : ", tuple(nord_ecef))
 
 def init_kf(dt):
     kf = KalmanFilter(dim_x=6, dim_z=3, dim_u=3)
-    kf.P *= 500.  # forte incertitude initiale
-    kf.R = np.eye(3) * 9     # bruit GPS (écart-type ~3 m)
-    kf.Q = np.eye(6) * 0.1   # bruit du modèle (process noise)
+    kf.P = np.eye(6) * 0.5 #incertitude initiale
+    kf.R = np.eye(3)        # bruit GPS
+    kf.Q = np.eye(6) * 0.1  # bruit du modèle (process noise)
     kf.x = np.zeros(6)
+    kf.H = np.array([
+        [1, 0, 0, 0, 0, 0],
+        [0, 1, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0],
+    ])
     update_matrices_kf_dt(kf, dt)
 
     return kf
@@ -126,29 +131,33 @@ def update_matrices_kf_dt(kf, dt):
         [0, 0, dt],
     ])
 
-    kf.H = np.array([
-        [1, 0, 0, 0, 0, 0],
-        [0, 1, 0, 0, 0, 0],
-        [0, 0, 1, 0, 0, 0],
-    ])
-
 def predict():
     imu = pd.read_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
-    gps = pd.read_csv("donnees_synchronisees.csv")
+    gps = pd.read_csv("data/boucle1_dumont/donnees_synchronisees.csv")
     n, p = imu.shape
     dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
     kf = init_kf(dt)
+
+    lat_deg = gps.iloc[0]['Latitude']
+    lon_deg = gps.iloc[0]['Longitude']
+    accel = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
+    mag = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
+    matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+    coord = np.array(convert(lat_deg, lon_deg))
+    kf.x[0:3] = coord
+    
+
     tab_predictions_pos = []
     tab_predictions_vit = []
     tab_pos_reelles = []
-    for i in range(1, 10000):
+    for i in range(1, len(imu) - 1):
         lat_deg = gps.iloc[i]['Latitude']
         lon_deg = gps.iloc[i]['Longitude']
         accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
         mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
         matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
         coord = np.array(convert(lat_deg, lon_deg))
-        accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord)
+        accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord) - np.array([0,0,9.81])
 
         kf.predict(u=accel)
         kf.update(coord)
@@ -157,7 +166,7 @@ def predict():
         tab_predictions_vit.append(kf.x[3:6])
         tab_pos_reelles.append(coord)
 
-        dt = imu.iloc[i+1]['Timestamp'] - imu.iloc[i]['Timestamp']
+        dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
         update_matrices_kf_dt(kf, dt)
     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
@@ -174,9 +183,12 @@ df = pd.DataFrame({
     'positions_pred_z': pospred[:,2],
     'pos_reel_x': posreel[:,0],
     'pos_reel_y': posreel[:,1],
-    'pos_reel_z': posreel[:,2]
+    'pos_reel_z': posreel[:,2],
+    'vit_pred_x': vitpred[:,0],
+    'vit_pred_y': vitpred[:,1],
+    'vit_pred_z': vitpred[:,2]
 })
-df.to_csv("resultats_kalman.csv", index=False)
+df.to_csv("data/boucle1_dumont/resultats_kalman.csv", index=False)
 
 
     
