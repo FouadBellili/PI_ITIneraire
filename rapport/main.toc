@@ -20,12 +20,14 @@
 \contentsline {section}{\numberline {5.1}Méthodologie d’analyse}{18}{section.5.1}%
 \contentsline {section}{\numberline {5.2}Scénarios de tests}{18}{section.5.2}%
 \contentsline {section}{\numberline {5.3}Analyse statistique des résultats}{18}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Comparaison de configurations}{18}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Analyse en cas de défaillance capteur}{18}{section.5.5}%
-\contentsline {chapter}{\numberline {6}Fonctionnalités supplémentaires}{19}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Calcul de distance et vitesse}{19}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Compteur de pas}{19}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Modes de course (contre-la-montre, etc.)}{19}{section.6.3}%
-\contentsline {chapter}{\numberline {7}Conclusion}{20}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Synthèse}{20}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Axes d’amélioration}{20}{section.7.2}%
+\contentsline {subsection}{\numberline {5.3.1}Partie GPS}{18}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Partie IMU}{19}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Comparaison de configurations}{19}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Analyse en cas de défaillance capteur}{19}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Fonctionnalités supplémentaires}{20}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Calcul de distance et vitesse}{20}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Compteur de pas}{20}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Modes de course (contre-la-montre, etc.)}{20}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Conclusion}{21}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Synthèse}{21}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Axes d’amélioration}{21}{section.7.2}%

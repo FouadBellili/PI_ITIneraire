@@ -1,13 +1,37 @@
 \chapter{Analyse des performances}
 
 \section{Méthodologie d’analyse}
-Plusieurs parcours ont été réalisés dans différents environnements (intérieur, extérieur dégagé, urbain) pour tester le système.
+L'objectif de cette partie est d'analyser des données acquisent par les différents capteurs. Cette analyse doit permettre de mettre en place un algorithme de traitement des données lors d'une acquisition réelle de l'application. Pour cela, et comme demandé, nous allons suivre une approche statistique. L'idée est donc de réaliser différents tests et mesures pour calibrer cet algortihme de traitement.
 
 \section{Scénarios de tests}
-Trois types de parcours ont été définis : ligne droite, boucle, parcours libre. Les résultats ont été comparés à une trace GPS de référence.
+Dans cette démarche d'analyse, il faut en premier lieu acquérir des données variées et représentatives pour proposer une analyse pertinente. En effet, l'usage de l'application de suivi d'itinéraire peut se faire dans des cadres variés, et doit donc répondre au mieux à un maximum de cas différent. C'est dans ce but que nous avons défini différents type de parcours pour nos acquisitions. 
+
+Dans un premier temps, nous avons réalisé des acquisitions de parcours immobiles. L'objectif de ces parcours est de mesurer l'erreur aléatoire des capteurs.
+
+Nous avons par la suite réalisé de nombreuses acquisitions sur une même boucle, qui présentait les scénario suivant : ligne droite dégagée, proximité avec un mur, passage sous un toit et passage dans la végétation. Pour ce cas, nous avons également fait des acquistions avec un téléphone pour avoir une référence stable pour le gps.
 
 \section{Analyse statistique des résultats}
-Les erreurs de positionnement ont été analysées statistiquement (moyenne, écart-type, distribution). Le système a montré une erreur moyenne de 1,2 m en extérieur.
+\subsection{Partie GPS}
+Cette partie traite de l'analyse statistique des données mesurées par le GPS.
+Dans un premier temps, nous avons analyser les données des acquistions immobiles du GPS. Celles ci nous fournissent un nuage de point. Sur celui ci, nousa vons pu mesurer l'erreur aléatoire du capteur, donnant une idée de sa précision globale. Les erreurs de positionnement ont été analysées statistiquement (moyenne, écart-type, distribution). Le système a montré une erreur moyenne de 1,2 m en extérieur.
+
+Dans un second temps, nous avons traité les données des acquisitions successives d'un même parcours, pour le GPS et la référence. L'objectif de cette partie est de déterminer l'erreur statique de notre GPS, ainsi que de mettre en place un algorithme de traitement des points aberrants.
+
+Nous avons d'abord vérifié que les parcours de références étaient assez précis pour être utilisé comme tel. Pour cela, nous les avons affichés avec matplotlib.pyplot. Cette affichage à montré que la référence n'était pas parfaite, mais nettement supérieur à notre GPS, et qu'il fesait donc sens de l'utiliser. 
+
+Avant de réaliser une mesure de l'erreur statique, il nous faut mettre en place l'algoritmhe de traitement des points aberrants, qui pourrit fausser les autres mesures. L'idée est la suivante :
+Notre GPS a une fréquance d'acquisition d'environ 1Hz. Pour détecter un point aberrant, nous comptions utiliser le fait que la distribution des distances d'un point à l'autre suit une courbe normale. Une fois cette courbe estimer, les points dont la distance associée ont une probabilité infiérieur à un seuil de n\% sont éliminés. Le problème ce cette méthode est que les points aberrants modifient grandement l'estimation de cette loi empirique. De plus, la fréquence d'acquisition n'étant pas constantes, la distance d'un point à l'autre peut varier plus en fonction d'un délai de mesure plus grand.
+
+Pour résoudre ces problèmes, nous avons mis en place deux choses. La première est de travailler sur les vitesses et non les distances. En effet, cela permet d'intégrer la variation de la fréquence d'acquisition à la distance mesurée. On calcule donc la vitesse moyenne d'un point à l'autre, en divisant la distance par le delta de Timestamp. 
+
+La deuxième étape est d'éliminé les points trop aberrant avant d'estimer notre courbe normale. Pour cela, nous utilisons une boite à moustache sur la norme des vitesses, et éliminons ainsi les points correspondant à une norme trop importante. 
+
+Une fois ces points éliminés, nous estimons la moyenne et l'écart type des vitesses empiriques, et estimons une loi normale correspondant. De cette loi, nous calculons les probabilités de chaque vitesses, et donc de chaque point avec un seuil en pourcentage. Les points les plus improbables sont éliminés.
+
+Cette approche montre des résultats satisfaisants, mais créent une discontinuité dans les points et dans le parcours. Pour palier à ce problème, nous avons décidé de remplacer les points éliminés par de nouveaux points. Pour cela, il semblait judicieux d'utiliser une interpolation linéraire. Cette approche permet de lisser certaines parties du parcours où des points ont été éliminés, tout en gardant une cohérence globale.
+
+\subsection{Partie IMU}
+Maxime Etienne
 
 \section{Comparaison de configurations}
 Des tests avec différentes combinaisons de capteurs ont permis de montrer que l'ajout du LiDAR améliore la précision de 30\%.
