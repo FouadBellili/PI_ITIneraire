@@ -9,6 +9,9 @@ from core.IMU_wrapper import acquisition_imu
 from core.GNSS_wrapper import acquisition_gnss
 from sys import exit
 import os
+import pandas as pd
+
+from ...stats.traitement_general import traitement_total, syncronisation
 
 def quitter_strava():
     global attente
@@ -81,8 +84,15 @@ def toggle_acquisition():
     else:
         quitter_strava()
 
-def analyse_donnees():
-    pass
+def analyse_donnees(path):
+    df_gps = traitement_total(path)
+    df_imu = pd.read_csv(path.replace("gps", "imu"))
+
+    df_sync_gps, df_sync_imu = syncronisation(df_gps, df_imu)
+
+    df_sync_gps.to_csv(path)
+    df_sync_imu.to_csv(path.replace("gps", "imu"))
+
 
 if __name__ == "__main__":
     imu_proc = None
@@ -105,3 +115,4 @@ if __name__ == "__main__":
     while attente:
         pass
         
+    analyse_donnees(sample_data_path, os.path.basename(sample_data_path) + "_gps.csv")
