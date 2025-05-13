@@ -10,24 +10,24 @@
 \contentsline {subsection}{\numberline {2.1.3}Capteur LiDAR (RPLiDAR A1M8)}{8}{subsection.2.1.3}%
 \contentsline {chapter}{\numberline {3}Système d’acquisition}{11}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Montage électronique et Description du système}{11}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Choix des paramètres d’acquisition}{11}{section.3.2}%
+\contentsline {section}{\numberline {3.2}Choix des paramètres d’acquisition}{12}{section.3.2}%
 \contentsline {section}{\numberline {3.3}Synchronisation des capteurs}{12}{section.3.3}%
-\contentsline {chapter}{\numberline {4}Fusion de données}{13}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Définition et utilitée}{13}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Implémentation}{13}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Difficultés rencontrées}{15}{section.4.3}%
-\contentsline {chapter}{\numberline {5}Analyse des performances}{18}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Méthodologie d’analyse}{18}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Scénarios de tests}{18}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Analyse statistique des résultats}{18}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Partie GPS}{18}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}Partie IMU}{19}{subsection.5.3.2}%
-\contentsline {section}{\numberline {5.4}Comparaison de configurations}{19}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Analyse en cas de défaillance capteur}{19}{section.5.5}%
-\contentsline {chapter}{\numberline {6}Fonctionnalités supplémentaires}{20}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Calcul de distance et vitesse}{20}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Compteur de pas}{20}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Modes de course (contre-la-montre, etc.)}{20}{section.6.3}%
-\contentsline {chapter}{\numberline {7}Conclusion}{21}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Synthèse}{21}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Axes d’amélioration}{21}{section.7.2}%
+\contentsline {chapter}{\numberline {4}Fusion de données}{14}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Définition et utilitée}{14}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Implémentation}{14}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Difficultés rencontrées}{16}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Analyse des performances}{19}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Méthodologie d’analyse}{19}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Scénarios de tests}{19}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Analyse statistique des résultats}{19}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Partie GPS}{19}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Partie IMU}{20}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Comparaison de configurations}{20}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Analyse en cas de défaillance capteur}{20}{section.5.5}%
+\contentsline {chapter}{\numberline {6}Fonctionnalités supplémentaires}{21}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Calcul de distance et vitesse}{21}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Compteur de pas}{21}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Modes de course (contre-la-montre, etc.)}{21}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Conclusion}{22}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Synthèse}{22}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Axes d’amélioration}{22}{section.7.2}%
