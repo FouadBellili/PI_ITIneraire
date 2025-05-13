@@ -131,43 +131,97 @@ def update_matrices_kf_dt(kf, dt):
         [0, 0, dt],
     ])
 
+# def predict():
+#     imu = pd.read_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
+#     gps = pd.read_csv("data/boucle1_dumont/donnees_synchronisees.csv")
+#     n, p = imu.shape
+#     dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
+#     kf = init_kf(dt)
+
+#     lat_deg = gps.iloc[0]['Latitude']
+#     lon_deg = gps.iloc[0]['Longitude']
+#     accel = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
+#     mag = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
+#     matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+#     coord = np.array(convert(lat_deg, lon_deg))
+#     kf.x[0:3] = coord
+    
+
+#     tab_predictions_pos = []
+#     tab_predictions_vit = []
+#     tab_pos_reelles = []
+#     for i in range(1, len(imu) - 1):
+#         lat_deg = gps.iloc[i]['Latitude']
+#         lon_deg = gps.iloc[i]['Longitude']
+#         accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
+#         mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
+#         matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+#         coord = np.array(convert(lat_deg, lon_deg))
+#         accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord) - np.array([0,0,9.81])
+
+#         kf.predict(u=accel)
+#         kf.update(coord)
+
+#         tab_predictions_pos.append(kf.x[0:3])
+#         tab_predictions_vit.append(kf.x[3:6])
+#         tab_pos_reelles.append(coord)
+
+#         dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
+#         update_matrices_kf_dt(kf, dt)
+#     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
+
+
 def predict():
     imu = pd.read_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
     gps = pd.read_csv("data/boucle1_dumont/donnees_synchronisees.csv")
     n, p = imu.shape
     dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
     kf = init_kf(dt)
+    erreur_statique_gyro = np.array([0,0,0])
 
-    lat_deg = gps.iloc[0]['Latitude']
-    lon_deg = gps.iloc[0]['Longitude']
-    accel = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
-    mag = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
-    matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
-    coord = np.array(convert(lat_deg, lon_deg))
+    lat_deg_init = gps.iloc[0]['Latitude']
+    lon_deg_init = gps.iloc[0]['Longitude']
+    accel_init = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
+    mag_init = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
+    matrice_rota_imu_terre = R_body_to_earth(accel_init, mag_init, lat_deg_init, lon_deg_init)
+    coord = np.array(convert(lat_deg_init, lon_deg_init))
+    vitesse_angulaire_init = np.array([imu.iloc[0]['Gyro X'], imu.iloc[0]['Gyro Y'], imu.iloc[0]['Gyro Z']]) - erreur_statique_gyro
     kf.x[0:3] = coord
     
 
     tab_predictions_pos = []
     tab_predictions_vit = []
     tab_pos_reelles = []
+    angles_total_repere_imu = vitesse_angulaire_init * dt 
     for i in range(1, len(imu) - 1):
         lat_deg = gps.iloc[i]['Latitude']
         lon_deg = gps.iloc[i]['Longitude']
+        coord = np.array(convert(lat_deg, lon_deg))
+
+        dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
+        update_matrices_kf_dt(kf, dt)
+
+        vitesse_angulaire = np.array([imu.iloc[i]['Gyro X'], imu.iloc[i]['Gyro Y'], imu.iloc[i]['Gyro Z']]) - erreur_statique_gyro
+        angles_xyz = vitesse_angulaire * dt
+        angle_total_repere_imu += angles_xyz
+        
         accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
         mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
-        matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
-        coord = np.array(convert(lat_deg, lon_deg))
-        accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord) - np.array([0,0,9.81])
+
+        phi = angles_total_repere_imu[0]
+        theta = angles_total_repere_imu[1]
+        psi = angles_total_repere_imu[2]
+        matrice_rotation_imu_gyro = np.array([
+            [np.cos(theta)*np.cos(psi), -np.cos(theta)*sin(psi), np.sin(theta)],
+            [np.sin(phi)*np.sin(theta)*np.cos(psi)+np.cos(phi)*sin(psi), -np.sin(phi)*np.sin(theta)*np.sin(psi)+np.cos(phi)*np.cos(psi), -np.sin(phi)*np.cos(theta)],
+            [-np.cos(phi)*np.sin(theta)*np.cos(psi)+sin(phi)*np.sin(psi), np.cos(phi)*np.sin(theta)*np.sin(psi)+np.sin(phi)*np.cos(psi), np.cos(phi)*np.cos(theta)]
+        ])
 
         kf.predict(u=accel)
-        kf.update(coord)
 
         tab_predictions_pos.append(kf.x[0:3])
         tab_predictions_vit.append(kf.x[3:6])
         tab_pos_reelles.append(coord)
-
-        dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
-        update_matrices_kf_dt(kf, dt)
     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
 
