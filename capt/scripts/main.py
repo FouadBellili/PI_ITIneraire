@@ -114,5 +114,5 @@ if __name__ == "__main__":
     print("[En Attente...]")
     while attente:
         pass
-        
+
     analyse_donnees(sample_data_path, os.path.basename(sample_data_path) + "_gps.csv")

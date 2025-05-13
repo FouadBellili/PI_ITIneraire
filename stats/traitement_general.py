@@ -132,3 +132,15 @@ def syncronisation(df_gps: pd.DataFrame, df_imu: pd.DataFrame) -> Tuple[pd.DataF
     )
 
     return df_gps_sync, df_imu_sync
+
+def afficher_difference_kalman(df):
+	plt.figure(figsize=(10, 10))
+	plt.plot(np.abs(df["positions_pred_x"] - df["pos_reel_x"]), label="x")
+	plt.plot(np.abs(df["positions_pred_y"] - df["pos_reel_y"]), label="x")
+	plt.plot(np.abs(df["positions_pred_z"] - df["pos_reel_z"]), label="x")
+	plt.legend()
+	plt.show()
+
+def afficher_sortie_strava(path_gps):
+	df = pd.read_csv("path_gps")
+	pass
