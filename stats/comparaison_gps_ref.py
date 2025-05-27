@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 import folium
-from syncronisation import syncronisation
+from strava.scripts.traitement.syncronisation import syncronisation
 from filtrage import plot_GNSS
 
 def plot_GNSS(file_path_1, file_path_2):
