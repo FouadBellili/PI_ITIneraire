@@ -13,7 +13,7 @@ __all__ = ["Carte"]
 
 class Carte:
 
-    def __init__():
+    def __init__(self):
         self.acquisition = False
         self.attente = False
 
@@ -35,7 +35,7 @@ class Carte:
         else:
             self.quitter_acquisition()
     
-    def init_acquisition():
+    def init_acquisition(self):
         self.log("[Initialisation...]")
 
         while not os.path.exists(self.output_path):
@@ -51,7 +51,7 @@ class Carte:
         self.acquisition = True
 
         self.log("[Acquisition...]")
-        led.on()
+        self.led.on()
 
         self.gnss_file = os.path.join(self.output_path, os.path.basename(self.output_path), "_gps.csv")
         self.imu_file  = os.path.join(self.output_path, os.path.basename(self.output_path), "_imu.csv")
@@ -75,12 +75,12 @@ class Carte:
         self.imu_processus.start()
         self.gnss_processus.start()
 
-    def quitter_acquisition():
+    def quitter_acquisition(self):
         self.acquisition = False
         self.attente = False
         self.log("[Enregistrement...]")
 
-        enregistrer_sortie(self.output_path)
+        self.enregistrer_sortie()
 
         if self.imu_processus is not None:
             self.imu_processus.terminate()
@@ -96,6 +96,19 @@ class Carte:
         self.gnss_file.close()
         self.imu_file.close()
         self.log(f"[Sortie Enregistrée dans : {self.output_path}]")
+
+    def enregistrer_sortie(self):
+        desc_file = os.path.join(self.output_path, os.path.basename(self.output_path), "_description.md")
+        with open(desc_file, "w") as fichier:
+            fichier.write("## Configuration\n")
+            fichier.write(f"-Acceleration Range : {ACCEL_RANGE}\n")
+            fichier.write(f"-Acceleration Fréquence : {ACCEL_FREQ}\n")
+            fichier.write(f"-Gyroscope Range : {GYRO_RANGE}\n")
+            fichier.write(f"-Gyroscope Fréquence : {GYRO_FREQ}\n")
+            fichier.write(f"-Magnétoscope Range : {MAGNETO_RANGE}\n")
+            fichier.write(f"-Magnétoscope Fréquence : {MAGNETO_FREQ}\n")
+            fichier.write("## Conditions\n")
+            fichier.write(str(datetime.now()))
 
     def log(self, msg):
         print(msg)
