@@ -1,9 +1,21 @@
 \chapter{Fonctionnalités supplémentaires}
 
+Afin de rendre notre système d'acquisition un peu plus interractif, nous vons décisder d'y ajouter quelques fonctionnalités permettant à l'utilisateur de connaitre diverses informations liées à son parcours.
+
 \section{Calcul de distance et vitesse}
-La distance est calculée à partir de la somme des distances entre les points GPS corrigés. La vitesse moyenne est dérivée de la distance sur le temps total.
+
+Une des fonctionnalités de base est le calcul de distance. Celle-ci est calculée à partir de la somme des distances entre les points GPS que nous avons préalablement corrigés. Ensuite, nous avons calculé la vitesse moyenne liée au trajet. Il nous a suffit de diviser la distance sur le temps total.
 
 \section{Compteur de pas}
+
+Pour ajouter une fonctionnalité un peu plus complète et complexe, nous avons décidé d'implémenter un compteur de pas se fiant à deux mesures. D'abord, nous calculons le nombre de pas grâce à la distance parcourue et la vitesse moyenne. Ensuite, nous estimons le nombre de pas grâce aux valeurs d'accélération.
+
+\subsection*{Distance et vitesse}
+
+Pour calculer le nombre de pas à partir de ces données, nous avons considérer le modèle suivant : \\
+
+En notant que le pas moyen d'un homme est autour 50 à 80 cm, nous commençons par diviser la distance totale du parcours par 65 cm. Cela nous donne une estimation du nombre de pas. \\ 
+
 Un compteur de pas est implémenté à partir du signal d’accélération verticale de l’IMU, en détectant les pics caractéristiques.
 
 \section{Modes de course (contre-la-montre, etc.)}

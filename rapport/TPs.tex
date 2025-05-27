@@ -1,4 +1,4 @@
-\chapter{Présentation des capteurs et traitement des signaux}
+\chapter{Présentation des capteurs et traitement des signaux (Partie TP)}
 
 \section{Présentation des capteurs à disposition}
 
@@ -6,7 +6,7 @@
 
 \subsubsection*{Description et fonctionnement}
 
-Le module GNSS TEL0157 de DFRobot est un capteur de positionnement géographique compatible avec les constellations GPS, GLONASS et BEIDOU. Il se connecte à une Raspberry Pi 4 via l’interface I2C, permettant une communication simple et rapide.
+Le module GNSS TEL0157 de DFRobot est un capteur de positionnement géographique compatible avec les constellations GPS, GALILEO, GLONASS et BEIDOU. Il se connecte à une Raspberry Pi 4 via l’interface I2C, permettant une communication simple et rapide.
 
 Ce capteur émet des trames au format NMEA, un protocole standardisé utilisé dans les systèmes de navigation. Chaque trame débute par un identifiant (comme \texttt{GGA} ou \texttt{RMC}) et contient des données telles que la latitude, la longitude, l’altitude, l’heure ou encore la qualité de réception.
 
@@ -60,7 +60,7 @@ Afin de corriger cette erreur, nous soustrayons le résultat obtenu à l'ensembl
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
-En ce qui concerne le GPS, nous ne pouvons pas configurer les paramètres d'acqusition. Par défaut Le système effectue une acquisition par seconde. Cependant, cela n'empêche pas d'assurer un bon compromis entre précision temporelle et volume de données. En effet, au vu de l'utilité de ce capteur (pour de la marche), une acquisition par seconde reste satisfaisant. 
+En ce qui concerne le GPS, nous ne pouvons pas configurer les paramètres d'acqusition. Par défaut le système effectue une acquisition par seconde. Cependant, cela n'empêche pas d'assurer un bon compromis entre précision temporelle et volume de données. En effet, au vu de l'utilité de ce capteur (pour de la marche), une acquisition par seconde reste satisfaisant. 
 
 Ensuite, nous avons choisit d'utiliser le format de coordonnées \textbf{Degrés Décimaux (DD)}, car il est plus adapté aux calculs de distance et à la cartographie. 
 
@@ -76,7 +76,7 @@ Un traitement logiciel a été mis en place pour filtrer les données :
     \item Les points aberrants (valeurs nulles, sauts de position) ont été écartés. Nous vous expliquerons plus en détail notre méthode dans la partie sur le traitement des données.
 \end{itemize}
 
-Les données ainsi nettoyées peuvent être visualisées sur carte via \texttt{folium}. La trajectoire obtenue est globalement fidèle au parcours réel, bien que quelques imprécisions subsistent par endroits.
+Les données ainsi nettoyées peuvent être visualisées sur carte via \texttt{folium}. Dans le cadre du TP, lsssssa trajectoire obtenue est globalement fidèle au parcours réel, bien que quelques imprécisions subsistent par endroits.
 
 \subsection{Accéléromètre et Gyroscope (MinIMU-9 v6)}
 
@@ -101,7 +101,7 @@ De manière générale, les mesures issues de l'IMU sont impactées par l'enviro
 \vspace{1em}
 \subsubsection*{Calibration effectuée}
 
-La calibration d'un IMU est en général pluôt complexe, car il est assez rare d'avoir une référence à disposition. C'est pour cela que nous avons seulement calibré le gyroscope. Bien qu'il soit assez simple de calibrer ce composant, cela reste une étape cruciale car c'est un composant clé dans la fusion de données, en évitant toute dérive. 
+La calibration d'un IMU est en général pluyôt complexe, car il est assez rare d'avoir une référence à disposition. C'est pour cela que nous avons seulement calibré le gyroscope. Bien qu'il soit assez simple de calibrer ce composant, cela reste une étape cruciale car c'est un composant clé dans la fusion de données, en évitant toute dérive. 
 
 Pour cela, nous avons fait des acquisition avec le gyrscope de manière statique. Dans la théorie, la vitesse de rotation autour de chaque axe doit alors être nulle. En faisant la moyenne de ces acquisitions, nous avons alors pu trouver l'erreur statique de ce capteur. 
 
@@ -114,7 +114,7 @@ En modifiant les valeurs écrites dans ces registres, nous pouvons alors adapter
 
 Dans le cadre de notre utilisation, il parait évident que nous n'avons pas besoin d'une grand plage de mesure ainsi que d'une grande fréquence d'acquisition. En effet, à l'échelle d'un humain, nous ne ferons jamais de gestes rapides ou brusques. De plus, notre système qui s'occupe de traiter les données n'est pas d'une puissance infinie, ainsi, nous voulons traiter le moins de données possibles.
 
-Pour nous assurer que nous ne faisions pas d'erreur, nous avons tout de même fait des acquisitions statiques avec des fréquences différentes de déterminer si le gyroscope est plus ou moins sensible au changement de fréquence. Le résultat de notre analyse nous à permis de confirmer que cela n'avait pas d'impact.
+Pour nous assurer que nous ne faisions pas d'erreur, nous avons tout de même fait des acquisitions statiques avec des fréquences différentes afin de déterminer si le gyroscope est plus ou moins sensible au changement de fréquence. Le résultat de notre analyse nous à permis de confirmer que cela n'avait pas d'impact.
 
 
 \vspace{1em}
@@ -147,7 +147,7 @@ Les mesures du LiDAR peuvent être perturbées par plusieurs facteurs : la réfl
 \vspace{1em}
 \subsubsection*{Calibration et configuration}
 
-Aucune calibration physique nest pas nécessaire. En revanche, une initialisation logicielle pemret d'assurer son bon fonctionnement :
+Aucune calibration physique n'est nécessaire. En revanche, une initialisation logicielle pemret d'assurer son bon fonctionnement :
 
 \begin{itemize}
     \item Installation du package \texttt{RPi.GPIO} et détection du port USB associé au capteur.
@@ -186,4 +186,4 @@ Les tests ont été répétés avec d’autres matériaux (carton, métal, vête
 \vspace{1em}
 \subsubsection*{Conclusion sur l’usage du LiDAR}
 
-Bien que le RPLiDAR A1M8 s’avère être un outil performant pour cartographier un espace en 2D, détecter des obstacles et estimer des distances avec une bonne précision à courte portée, son usage n'est pas adapté aux environnements ouvertsc ou mal éclairés. Dans le cadre de notre projet, il n'apparait donc pas comme une solution afin d'améliorer la précision de notre GPS.
+Bien que le RPLiDAR A1M8 s’avère être un outil performant pour cartographier un espace en 2D, détecter des obstacles et estimer des distances avec une bonne précision à courte portée, son usage n'est pas adapté aux environnements ouverts ou mal éclairés. Dans le cadre de notre projet, il n'apparait donc pas comme une solution afin d'améliorer la précision de notre GPS.

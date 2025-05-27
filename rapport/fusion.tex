@@ -8,13 +8,13 @@ Pour garantir une précision forte dans toutes les situations, nous pouvons alor
 
 \subsection*{Comment faire ?}
 
-À présent que nous comprenons l'intérêt de la fusion de données, voyons comment la mettre en œuvre. Une méthode couramment utilisée est \textbf{le filtre de Kalman}, un outil mathématique puissant pour estimer l’état d’un système dynamique, comme la position et la vitesse, à partir de mesures bruitées. Ce filtre repose sur deux grandes étapes, répétées à chaque instant : \textbf{une étape de prédiction} puis \textbf{une étape de correction}$\\$
+À présent, voyons comment mettre en œuvre cette fusion. Une méthode couramment utilisée est \textbf{le filtre de Kalman}, un outil mathématique puissant pour estimer l’état d’un système dynamique, comme la position et la vitesse, à partir de mesures bruitées. Ce filtre repose sur deux grandes étapes, répétées à chaque instant : \textbf{une étape de prédiction} puis \textbf{une étape de correction}.$\\$
 
-Afin de réaliser ces deux étapes, il faut d'abord établir un \textbf{modèle d’évolution de l’état} ainsi qu'un \textbf{Modèle d’observation}
+Afin de réaliser ces deux étapes, il faut d'abord établir un \textbf{modèle d’évolution de l’état} ainsi qu'un \textbf{Modèle d’observation}.
 
 \section{Implémentation}
 
-En résumé, nous devons définir chaque élément de ces deux modèle. Ensuite, une fonction python nous permettera d'utiliser l'algorithme de Kalman de manière automatique.
+En résumé, nous devons définir chaque élément de ces deux modèles. Ensuite, une fonction python nous permettera d'utiliser l'algorithme de Kalman de manière automatique.
 
 \subsection*{Modèle d’évolution de l’état :}
 \[
@@ -33,7 +33,7 @@ v_{z,k}
 \end{bmatrix}
 \]
 
-De plus \( F_k \), la matrice de transition d'état permet de passer de la position k-1 à la position k grâce à au vecteur \( x_k-1 \):
+De plus \( F_k \), la matrice de transition d'état permet de passer de la position k-1 à la position k grâce à au vecteur \( x_{k-1} \):
 \[
 F_k = 
 \begin{bmatrix}
@@ -56,7 +56,7 @@ a_{z,k}
 \end{bmatrix}
 \]
 
-Pour pouvoir l'utiliser dans notre équation, nous deevons définir la matrice de contrôle \( G_k \), tel que:
+Pour pouvoir l'utiliser dans notre équation, nous devons définir la matrice de contrôle \( G_k \), tel que:
 
 \[
 G_k = \begin{bmatrix}
@@ -107,10 +107,16 @@ Maintenant que nous avons défini nos deux modèles, une dernière étape est n�
 
 En ce qui concerne le GNSS nous avons utiliser des formules vues en TD. Cela nous donne :
 
-{\Huge !!!!!!!!! Mettre les formules !!!!!!!!!}
+\begin{align*}
+\theta &= (90 - \text{latitude}) \cdot \frac{\pi}{180} \\
+\phi &= \text{longitude} \cdot \frac{\pi}{180} \\
+x &= r \cdot \sin(\theta) \cdot \cos(\phi) \\
+y &= r \cdot \sin(\theta) \cdot \sin(\phi) \\
+z &= r \cdot \cos(\theta)
+\end{align*}
 
 
-\subsection*{Le cas du GNSS :}
+\subsection*{Le cas de l'IMU :}
 
 Pour l'IMU, nous avons rencontrer bien plus de problèmes. En effet, le fait qu'il utilise un repère attaché au mobile nécessite d'utiliser quelques astuces ainsi que certains outils mathématiques. {\small \textit{Pour résoudre ce problème, nous nous sommes aidé d'un LLM, tout en vérifiant la cohérence des résultats.}}
 
@@ -140,7 +146,7 @@ D'abord, nous voulons trouver la matrice de rotation \( R_{nb} \) pour passer du
 Chaque vecteur devient une colonne de la matrice \( R_{nb} \) (rotation de body vers NED) :
 \[ R_{nb} = \begin{bmatrix} \hat{x}_n & \hat{y}_n & \hat{z}_n \end{bmatrix} \] $\\$
 
-Ensuite, nous voulons trouver la matrice de rotation \( R_{en} \) pour passer du repère NORD-EST-BAS au rpère centré sur la Terre (ECEF : Earth-Centered, Earth-Fixed):
+Ensuite, nous voulons trouver la matrice de rotation \( R_{en} \) pour passer du repère NORD-EST-BAS au repère centré sur la Terre (ECEF : Earth-Centered, Earth-Fixed):
 
 \[ \vec{v}_{\text{ecef}} = R_{en} \cdot \vec{v}_{\text{ned}} \]
 
@@ -171,7 +177,7 @@ Ou bien directement défini :
 
 $\\$
 
-Finalement, un autre problème se pose. Cette matrice de rotation n'est valable que pour la position initiale de l'IMU. A partir du moment où ce capteur commence à tourner, les valeurs ne sont plus correctes. Pour résoudre ce problème, nous pouons utiliser le gyroscope. Celui-ci nous aidera à connaitre la vitesse angulaire de chaque axe du capteur et ainsi pouvoir compenser ces rotation. Nous pouvons alors "revenir" à la position initiale à chaque instant et ensuite réutiliser cette matrice. Après avoir implémenter toutes ces transformations, nous pouvons les appliquer sur nos données et enfin utiliser le filtre de Kalman. 
+Finalement, un autre problème se pose. Cette matrice de rotation n'est valable que pour la position initiale de l'IMU. A partir du moment où ce capteur commence à tourner, les valeurs ne sont plus correctes. Pour résoudre ce problème, nous pouvons utiliser le gyroscope. Celui-ci nous aidera à connaitre la vitesse angulaire de chaque axe du capteur et ainsi pouvoir compenser ces rotation. Nous pouvons alors "revenir" à la position initiale à chaque instant et ensuite réutiliser cette matrice. Après avoir implémenter toutes ces transformations, nous pouvons les appliquer sur nos données et enfin utiliser le filtre de Kalman. 
 
 
 

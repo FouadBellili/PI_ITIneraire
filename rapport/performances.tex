@@ -14,28 +14,32 @@ Nous avons par la suite réalisé de nombreuses acquisitions sur une même boucl
 \section{Analyse statistique des résultats}
 \subsection{Partie GPS}
 Cette partie traite de l'analyse statistique des données mesurées par le GPS.
-Dans un premier temps, nous avons analyser les données des acquistions immobiles du GPS. Celles ci nous fournissent un nuage de point. Sur celui ci, nousa vons pu mesurer l'erreur aléatoire du capteur, donnant une idée de sa précision globale. Les erreurs de positionnement ont été analysées statistiquement (moyenne, écart-type, distribution). Le système a montré une erreur moyenne de 1,2 m en extérieur. \\
+Dans un premier temps, nous avons analysé les données des acquistions immobiles du GPS. Celles-ci nous fournissent un nuage de point. Grâce à ce dernier, nous avons pu mesurer l'erreur aléatoire du capteur, donnant une idée de sa précision globale. Les erreurs de positionnement ont été analysées statistiquement (moyenne, écart-type, distribution). Le système a montré une erreur moyenne de 1,2 m en extérieur. \\
 
 Dans un second temps, nous avons traité les données des acquisitions successives d'un même parcours, pour le GPS et la référence. L'objectif de cette partie est de déterminer l'erreur statique de notre GPS, ainsi que de mettre en place un algorithme de traitement des points aberrants. \\
 
 Nous avons d'abord vérifié que les parcours de références étaient assez précis pour être utilisé comme tel. Pour cela, nous les avons affichés avec matplotlib.pyplot. Cette affichage à montré que la référence n'était pas parfaite, mais nettement supérieur à notre GPS, et qu'il fesait donc sens de l'utiliser. \\
 
-Avant de réaliser une mesure de l'erreur statique, il nous faut mettre en place l'algoritmhe de traitement des points aberrants, qui pourrit fausser les autres mesures. L'idée est la suivante :
-Notre GPS a une fréquance d'acquisition d'environ 1Hz. Pour détecter un point aberrant, nous comptions utiliser le fait que la distribution des distances d'un point à l'autre suit une courbe normale. Pour s'assurer que ce modèle est utilisable, nous avons effectué un test de Kolmogorov-Smirnov et calculé la p-value associé à nos échantillons, avec un seuil de rejet fixé à 5\% . Ce test nous a comfirmer que la distribution des distances peut être approximé à une loi normale. Une fois cette courbe estimer, les points dont la distance associée ont une probabilité infiérieur à un seuil de n\% sont éliminés. Le problème ce cette méthode est que les points aberrants modifient grandement l'estimation de cette loi empirique. De plus, la fréquence d'acquisition n'étant pas constantes, la distance d'un point à l'autre peut varier plus en fonction d'un délai de mesure plus grand. \\
+Avant de réaliser une mesure de l'erreur statique, il nous faut mettre en place l'algoritmhe de traitement des points aberrants, qui pourraient fausser les autres mesures. L'idée est la suivante :
+Notre GPS a une fréquence d'acquisition d'environ 1Hz. Pour détecter un point aberrant, nous comptions utiliser le fait que la distribution des distances d'un point à l'autre suit une courbe normale. Pour s'assurer que ce modèle est utilisable, nous avons effectué un test de Kolmogorov-Smirnov et calculé la p-value associée à nos échantillons, avec un seuil de rejet fixé à 5\%. Ce test nous a comfirmé que la distribution des distances peut être approximée à une loi normale. Une fois cette courbe estimée, les points dont la distance associée ont une probabilité infiérieur à un seuil de n\% sont éliminés. Le problème ce cette méthode est que les points aberrants modifient grandement l'estimation de cette loi empirique. De plus, la fréquence d'acquisition n'étant pas constantes, la distance d'un point à l'autre peut plus ou moins varier en fonction d'un délai de mesure plus ou moins grand. \\
 
 Pour résoudre ces problèmes, nous avons mis en place deux choses. La première est de travailler sur les vitesses et non les distances. En effet, cela permet d'intégrer la variation de la fréquence d'acquisition à la distance mesurée. On calcule donc la vitesse moyenne d'un point à l'autre, en divisant la distance par le delta de Timestamp. \\
 
-La deuxième étape est d'éliminé les points trop aberrant avant d'estimer notre courbe normale. Pour cela, nous utilisons une boite à moustache sur la norme des vitesses, et éliminons ainsi les points correspondant à une norme trop importante. \\
+La deuxième étape est d'éliminer les points trop aberrant avant d'estimer notre courbe normale. Pour cela, nous utilisons une boite à moustache sur la norme des vitesses, et éliminons ainsi les points correspondant à une norme trop importante. \\
 
 Une fois ces points éliminés, nous estimons la moyenne et l'écart type des vitesses empiriques, et estimons une loi normale correspondant. De cette loi, nous calculons les probabilités de chaque vitesses, et donc de chaque point avec un seuil en pourcentage. Les points les plus improbables sont éliminés. \\
 
 Cette approche montre des résultats satisfaisants, mais créent une discontinuité dans les points et dans le parcours. Pour palier à ce problème, nous avons décidé de remplacer les points éliminés par de nouveaux points. Pour cela, il semblait judicieux d'utiliser une interpolation linéraire. Cette approche permet de lisser certaines parties du parcours où des points ont été éliminés, tout en gardant une cohérence globale. \\
 
 \subsection{Partie IMU}
-Maxime Etienne
+Lors de nos analyses, nous avons eu l'occasions de tracer les valeurs captées par l'IMU. Ces dernières semblaient plutôt satisfaisantes. Nous avons alors priorisé l'analyse du GNSS. Nous n'avons malheureusement pas eu le temps d'approfondir le traitement de ces données de la même façon que le GNSS. Ainsi, concernant la partie IMU, nous avons seulement traité l'erreur statique afin de calibrer notre capteur.\\
 
-\section{Comparaison de configurations}
-Des tests avec différentes combinaisons de capteurs ont permis de montrer que l'ajout du LiDAR améliore la précision de 30\%.
+Pour cela, nous avions seulement la possibilité d'étudier le gyroscope. En effet, l'accéléromètre et le magnétomètre ont un référentiel propre et des composantes par défaults (accélération gravitationnelle et magnitude du Nord), ce qui rend l'analyse beaucoup plus complexe. Nous avons alors fait des mesures à vide avec le gyroscope afin d'étudier la moyenne empirique. Celle-ci nous indique alors l'erreur statique.
 
-\section{Analyse en cas de défaillance capteur}
-En cas de perte du GPS, le système continue à estimer la trajectoire via l’IMU. Les performances chutent à une erreur moyenne de 2,8 m.
+\section{Comparaison post traitement}
+
+A la fin de ces traitements, nous avons une trajectoire similaire à cette dernière :
+
+Nous voyons que la trajectoire est beaucoup plus lisse et que les points abérrants ont disparus. De plus, notre trajectoire est légerement plus haute. Cela vient du fait que nous enlevons une erreur statique assez consequante liée à la latitude.
+
+En ce qui concerne la comparaisons des anciennes mesures avec de nouvelles (cette fois-ci traitées), cela n'a malheureusement pas pu être possible. En effet, cela necessite d'avoir un modèle d'acquisition stable et cohérent. Cependant, notre fusion de données (de la partie capteur) n'a pas eu de résultats assez satisfaisant afin de pouvoir garantir une comparaison des résultats pertinente.
