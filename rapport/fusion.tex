@@ -1,6 +1,6 @@
 \chapter{Fusion de données}
 
-\section{Définition et utilitée}
+\section{Définition et utilité}
 
 Maintenant que nous avons réussi à configurer notre capteur GNSS et à éliminer les valeurs aberrantes, l’utilisation d'autres capteurs peut sembler superflue. Cependant, il ne faut pas oublier que, bien qu’assez fiable, le GNSS reste sensible à diverses perturbations. En effet, il n’est pas exclu que le capteur perde complètement le signal en raison de l’environnement extérieur, ou qu’il subisse des interférences.
 
@@ -46,7 +46,7 @@ F_k =
 \end{bmatrix}
 \]
 
-Ensuite, pour ajouter une information exterieur, nous pouvons définir le veteur \( u_k \) (entrée de contrôle). Ici, nous pouvons donner comme information l'accélération observée à l'itération k:
+Ensuite, pour ajouter une information extérieur, nous pouvons définir le veteur \( u_k \) (entrée de contrôle). Ici, nous pouvons donner comme information l'accélération observée à l'itération k:
 
 \[
 u_k = \begin{bmatrix}
@@ -179,9 +179,7 @@ $\\$
 
 Finalement, un autre problème se pose. Cette matrice de rotation n'est valable que pour la position initiale de l'IMU. A partir du moment où ce capteur commence à tourner, les valeurs ne sont plus correctes. Pour résoudre ce problème, nous pouvons utiliser le gyroscope. Celui-ci nous aidera à connaitre la vitesse angulaire de chaque axe du capteur et ainsi pouvoir compenser ces rotation. Nous pouvons alors "revenir" à la position initiale à chaque instant et ensuite réutiliser cette matrice. Après avoir implémenter toutes ces transformations, nous pouvons les appliquer sur nos données et enfin utiliser le filtre de Kalman. 
 
+\subsection*{Conclusion sur la fusion des données}
 
-
-
-
-
+Après avoir compris la théorie autour du filtre de Kalman, ainsi que les nombreux obstacles que nous allions rencontrer afin de l'utiliser, nous avons tenté de l'implémenter. Durant nos premières phases de tests, nos résultats montraient des erreurs prochent de 500 mètres autour du point réel. Il nous faudra alors régler les différents paramètres de manière empirique et revoir si notre implémentation est correcte.
 

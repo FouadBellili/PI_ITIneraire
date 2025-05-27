@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2024.6.14)  27 MAY 2025 21:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2024.6.14)  28 MAY 2025 00:46
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -514,7 +514,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout4 = `main.toc'.
 
  (./resume.tex
-<logo_INSA.jpg, id=166, 1204.5pt x 308.15125pt>
+<logo_INSA.jpg, id=156, 1204.5pt x 308.15125pt>
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
 Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
@@ -599,7 +599,7 @@ Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
  [10]
 Chapitre 3.
-<montage.png, id=241, 1445.4pt x 813.0375pt>
+<montage.png, id=231, 1445.4pt x 813.0375pt>
 File: montage.png Graphic file (type png)
 <use montage.png>
 Package pdftex.def Info: montage.png  used on input line 5.
@@ -674,68 +674,127 @@ Underfull \hbox (badness 10000) in paragraph at lines 10--11
 
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 16--18
-
- []
-
+<trajet_non_traité.png, id=288, 786.94pt x 767.86874pt>
+File: trajet_non_traité.png Graphic file (type png)
+<use trajet_non_traité.png>
+Package pdftex.def Info: trajet_non_traité.png  used on input line 16.
+(pdftex.def)             Requested size: 364.19667pt x 355.36807pt.
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
-Package pdftex.def Info: logo_INSA.jpg  used on input line 19.
+Package pdftex.def Info: logo_INSA.jpg  used on input line 20.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
 [19
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 19--20
+Underfull \hbox (badness 10000) in paragraph at lines 24--26
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 21--22
+Underfull \hbox (badness 10000) in paragraph at lines 27--28
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 23--25
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 26--27
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 28--29
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 30--31
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 32--33
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 35--36
+Underfull \hbox (badness 10000) in paragraph at lines 29--30
 
  []
 
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
-Package pdftex.def Info: logo_INSA.jpg  used on input line 36.
+Package pdftex.def Info: logo_INSA.jpg  used on input line 31.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
-[20]) (./fonctionnalites.tex
+[20 <./trajet_non_traité.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 31--33
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 34--35
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 36--37
+
+ []
+
+<visualisation_vitesse_points_aberants.png, id=301, 638.385pt x 469.755pt>
+File: visualisation_vitesse_points_aberants.png Graphic file (type png)
+<use visualisation_vitesse_points_aberants.png>
+Package pdftex.def Info: visualisation_vitesse_points_aberants.png  used on inp
+ut line 42.
+(pdftex.def)             Requested size: 318.66948pt x 234.48985pt.
+<visualisation_trajet_points_aberants.png, id=302, 889.3225pt x 871.255pt>
+File: visualisation_trajet_points_aberants.png Graphic file (type png)
+<use visualisation_trajet_points_aberants.png>
+Package pdftex.def Info: visualisation_trajet_points_aberants.png  used on inpu
+t line 51.
+(pdftex.def)             Requested size: 273.14923pt x 267.60023pt.
+File: logo_INSA.jpg Graphic file (type jpg)
+<use logo_INSA.jpg>
+Package pdftex.def Info: logo_INSA.jpg  used on input line 54.
+(pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
+[21 <./visualisation_vitesse_points_aberants.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 56--57
+
+ []
+
+<visualisation_trajet_corrigé.png, id=309, 781.92125pt x 759.83875pt>
+File: visualisation_trajet_corrigé.png Graphic file (type png)
+<use visualisation_trajet_corrigé.png>
+Package pdftex.def Info: visualisation_trajet_corrigé.png  used on input line 
+64.
+(pdftex.def)             Requested size: 364.19667pt x 353.91266pt.
+File: logo_INSA.jpg Graphic file (type jpg)
+<use logo_INSA.jpg>
+Package pdftex.def Info: logo_INSA.jpg  used on input line 68.
+(pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
+[22 <./visualisation_trajet_points_aberants.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 72--73
+
+ []
+
+) (./fonctionnalites.tex
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
 Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
- [21]
+ [23 <./visualisation_trajet_corrigé.png>]
 Chapitre 6.
+
+Underfull \hbox (badness 10000) in paragraph at lines 15--16
+
+ []
+
+File: logo_INSA.jpg Graphic file (type jpg)
+<use logo_INSA.jpg>
+Package pdftex.def Info: logo_INSA.jpg  used on input line 24.
+(pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
+[24
+
+]) (./conclusion.tex
+File: logo_INSA.jpg Graphic file (type jpg)
+<use logo_INSA.jpg>
+Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
+(pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
+ [25]
+Chapitre 7.
+
+Underfull \hbox (badness 10000) in paragraph at lines 5--6
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 11--12
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 13--14
+
+ []
+
 
 Underfull \hbox (badness 10000) in paragraph at lines 15--16
 
@@ -746,36 +805,32 @@ Underfull \hbox (badness 10000) in paragraph at lines 17--18
 
  []
 
-) (./conclusion.tex
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
-Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
+Package pdftex.def Info: logo_INSA.jpg  used on input line 20.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
- [22
+[26
 
-]
-File: logo_INSA.jpg Graphic file (type jpg)
-<use logo_INSA.jpg>
-Package pdftex.def Info: logo_INSA.jpg  used on input line 1.
-(pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
- [23]
-Chapitre 7.
-)
+])
 File: logo_INSA.jpg Graphic file (type jpg)
 <use logo_INSA.jpg>
 Package pdftex.def Info: logo_INSA.jpg  used on input line 21.
 (pdftex.def)             Requested size: 133.45113pt x 34.14322pt.
- [24
+ [27] (./main.aux)
 
-] (./main.aux)
-Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: CA5F4AFFF16DCA1318619A21C6E8B178;5660.
+Package rerunfilecheck Warning: File `main.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `main.out':
+(rerunfilecheck)             Before: C5F75CA11BA6594353336D98AEBCFB70;5191
+(rerunfilecheck)             After:  AC39A18552A06C2D6659F6D72B3361D3;5186.
  ) 
 Here is how much of TeX's memory you used:
- 14859 strings out of 480177
- 233855 string characters out of 5893867
- 542015 words of memory out of 5000000
- 32510 multiletter control sequences out of 15000+600000
+ 14899 strings out of 480177
+ 235136 string characters out of 5893867
+ 542241 words of memory out of 5000000
+ 32537 multiletter control sequences out of 15000+600000
  487762 words of font info for 73 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  65i,15n,66p,970b,435s stack positions out of 5000i,500n,10000p,200000b,80000s
@@ -799,10 +854,10 @@ c/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
 nts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/c
 msy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.p
 fb>
-Output written on main.pdf (25 pages, 351924 bytes).
+Output written on main.pdf (28 pages, 598390 bytes).
 PDF statistics:
- 841 PDF objects out of 1000 (max. 8388607)
- 367 compressed objects within 4 object streams
- 94 named destinations out of 1000 (max. 500000)
- 259 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 862 PDF objects out of 1000 (max. 8388607)
+ 377 compressed objects within 4 object streams
+ 103 named destinations out of 1000 (max. 500000)
+ 263 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -51,11 +51,11 @@ Ces facteurs sont à prendre en compte lors de l’analyse des données, surtout
 \vspace{1em}
 \subsubsection*{Calibration effectuée}
 
-Afin de pouvoir exploiter les données du GPS, nous avons utilisé le protocole I2C. Pour cela, nous avons  utiliser la commande \texttt{i2cdetect} afin de trouver les périphériques connectés à la carte. Ensuite, un programme s'occupe de lire la trame NMEA afin de récupérer et convertir les coordonnées au format \textbf{Degrés Décimaux (DD)}. 
+Afin de pouvoir exploiter les données du GPS, nous avons utilisé le protocole I2C. Pour cela, nous avons  utilisé la commande \texttt{i2cdetect} afin de trouver les périphériques connectés à la carte. Ensuite, un programme s'occupe de lire la trame NMEA afin de récupérer et convertir les coordonnées au format \textbf{Degrés Décimaux (DD)}. 
 
 Pour calibrer le système nous avons dans un premier temps récupéré des données via ce capteur GPS mais aussi via un téléphone (considéré comme parfait). Ensuite, pour connaitre l'erreur statique de ce capteur, nous avons étudié la différence moyenne entre nos données et les références pour la latitude mais aussi pour la longitude.
 
-Afin de corriger cette erreur, nous soustrayons le résultat obtenu à l'ensemble des futurs données. 
+Afin de corriger cette erreur, nous soustrayons le résultat obtenu à l'ensemble des futures données. 
 
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
@@ -101,20 +101,20 @@ De manière générale, les mesures issues de l'IMU sont impactées par l'enviro
 \vspace{1em}
 \subsubsection*{Calibration effectuée}
 
-La calibration d'un IMU est en général pluyôt complexe, car il est assez rare d'avoir une référence à disposition. C'est pour cela que nous avons seulement calibré le gyroscope. Bien qu'il soit assez simple de calibrer ce composant, cela reste une étape cruciale car c'est un composant clé dans la fusion de données, en évitant toute dérive. 
+La calibration d'un IMU est en général plutôt complexe, car il est assez rare d'avoir une référence à disposition. C'est pour cela que nous avons seulement calibré le gyroscope. Bien qu'il soit assez simple de calibrer ce composant, cela reste une étape cruciale car c'est un composant clé dans la fusion de données, en évitant toute dérive. 
 
-Pour cela, nous avons fait des acquisition avec le gyrscope de manière statique. Dans la théorie, la vitesse de rotation autour de chaque axe doit alors être nulle. En faisant la moyenne de ces acquisitions, nous avons alors pu trouver l'erreur statique de ce capteur. 
+Pour cela, nous avons fait des acquisition avec le gyroscope de manière statique. Dans la théorie, la vitesse de rotation autour de chaque axe doit alors être nulle. En faisant la moyenne de ces acquisitions, nous avons alors pu trouver l'erreur statique de ce capteur. 
 
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
 Les paramètres d’acquisition sont définis par les registres de configuration \texttt{CTRL1\_XL} (pour l’accéléromètre) et \texttt{CTRL2\_G} (pour le gyroscope). Ces registres permettent de choisir la fréquence d’échantillonnage (de 12.5 Hz à 6.66 kHz), ainsi que la plage de mesure (par exemple, ±2 g, ±4 g pour l’accélération ; ±250 dps, ±500 dps pour la vitesse angulaire).
 
-En modifiant les valeurs écrites dans ces registres, nous pouvons alors adapter le capteur à différents types de mouvements : une faible plage permet une meilleure précision pour des petits gestes, tandis qu’une grande plage est utile pour des mouvements rapides ou brusques. En ce qui concerne la fréquence d'échantillonnage, une grande fréquence permettera d'avoir une grande précision mais prendra plus de mémoire et sera plus demandeur en calculs. En revanche, une faible fréquence d'acquisition sera moins précise, mais nous donnera moins de données à traiter.
+En modifiant les valeurs écrites dans ces registres, nous pouvons alors adapter le capteur à différents types de mouvements : une faible plage permet une meilleure précision pour des petits gestes, tandis qu’une grande plage est utile pour des mouvements rapides ou brusques. En ce qui concerne la fréquence d'échantillonnage, une grande fréquence permettra d'avoir une grande précision mais prendra plus de mémoire et sera plus demandeur en calculs. En revanche, une faible fréquence d'acquisition sera moins précise, mais nous donnera moins de données à traiter.
 
-Dans le cadre de notre utilisation, il parait évident que nous n'avons pas besoin d'une grand plage de mesure ainsi que d'une grande fréquence d'acquisition. En effet, à l'échelle d'un humain, nous ne ferons jamais de gestes rapides ou brusques. De plus, notre système qui s'occupe de traiter les données n'est pas d'une puissance infinie, ainsi, nous voulons traiter le moins de données possibles.
+Dans le cadre de notre utilisation, il parait évident que nous n'avons pas besoin d'une grande plage de mesure ainsi que d'une grande fréquence d'acquisition. En effet, à l'échelle d'un humain, nous ne ferons jamais de gestes rapides ou brusques. De plus, notre système qui s'occupe de traiter les données n'est pas d'une puissance infinie, ainsi, nous voulons traiter le moins de données possibles.
 
-Pour nous assurer que nous ne faisions pas d'erreur, nous avons tout de même fait des acquisitions statiques avec des fréquences différentes afin de déterminer si le gyroscope est plus ou moins sensible au changement de fréquence. Le résultat de notre analyse nous à permis de confirmer que cela n'avait pas d'impact.
+Pour nous assurer que nous ne faisions pas d'erreur, nous avons tout de même fait des acquisitions statiques avec des fréquences différentes afin de déterminer si le gyroscope est plus ou moins sensible au changement de fréquence. Le résultat de notre analyse nous a permis de confirmer que cela n'avait pas d'impact.
 
 
 \vspace{1em}
@@ -142,12 +142,12 @@ Cependant, ses performances restent limitées en comparaison de modèles plus av
 \vspace{1em}
 \subsubsection*{Sources de bruit et défauts techniques}
 
-Les mesures du LiDAR peuvent être perturbées par plusieurs facteurs : la réflexion dépend fortement de la nature de la surface (couleur, texture, inclinaison), et certaines surfaces diffusent ou absorbent le faisceau laser, provoquant une perte de qualité ou une mesure erronée. Les objets en mouvement rapide ou trop fins peuvent aussi être mal détectés. De plus, des points de faible qualité sont parfois retournés par le capteur, notamment lorsqu’aucune surface n’est détectée à l’angle correspondant.
+Les mesures du LiDAR peuvent être perturbées par plusieurs facteurs : la réflexion dépend fortement de la nature de la surface (couleur, texture, inclinaison...), et certaines surfaces diffusent ou absorbent le faisceau laser, provoquant une perte de qualité ou une mesure erronée. Les objets en mouvement rapide ou trop fins peuvent aussi être mal détectés. De plus, des points de faible qualité sont parfois retournés par le capteur, notamment lorsqu’aucune surface n’est détectée à l’angle correspondant.
 
 \vspace{1em}
 \subsubsection*{Calibration et configuration}
 
-Aucune calibration physique n'est nécessaire. En revanche, une initialisation logicielle pemret d'assurer son bon fonctionnement :
+Aucune calibration physique n'est nécessaire. En revanche, une initialisation logicielle permet d'assurer son bon fonctionnement :
 
 \begin{itemize}
     \item Installation du package \texttt{RPi.GPIO} et détection du port USB associé au capteur.
@@ -160,7 +160,7 @@ Chaque mesure du LiDAR contient trois informations principales : l’angle (en d
 \vspace{1em}
 \subsubsection*{Choix des paramètres d’acquisition}
 
-Bien que nous n'ayons pas eu besoins d'utiliser ce capteur durant ce projet, durant le TP nous avons pu voir que le capteur fonctionne avec une fréquence d’acquisition par défaut de 5.5 Hz et une résolution angulaire moyenne d’environ 1°. La distance minimale mesurable est de l’ordre de 150 mm, tandis que la portée maximale atteint environ 12 mètres. La précision annoncée est d’environ 1 à 2 \% de la distance mesurée, mais cela peut varier fortement selon la qualité de la réflexion.
+Bien que nous n'ayons pas eu besoin d'utiliser ce capteur durant ce projet, durant le TP nous avons pu voir que le capteur fonctionne avec une fréquence d’acquisition par défaut de 5.5 Hz et une résolution angulaire moyenne d’environ 1°. La distance minimale mesurable est de l’ordre de 150 mm, tandis que la portée maximale atteint environ 12 mètres. La précision annoncée est d’environ 1 à 2 \% de la distance mesurée, mais cela peut varier fortement selon la qualité de la réflexion.
 
 \vspace{1em}
 \subsubsection*{Filtrage et traitement des mesures}

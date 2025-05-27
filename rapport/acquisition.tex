@@ -10,25 +10,25 @@
 \section{Montage électronique et Description du système}
 
 \vspace{1em}
-\subsubsection*{Déscription globale du système}
+\subsubsection*{Description globale du système}
 
-Tout d'abord, le système est construit autour d’une Raspberry Pi 4 qui centralise les acquisitions des capteurs. Ceux-ci sont connectés via les ports GPIO et I2C, ce qui permet de faciliter la communication. Notre programme permet lancer l’acquisition à l'aide d'un bouton poussoir, une LED confirme alors le bon fonctionnement du système. Les données récupérées sont stockées localement et traitées directement avec la carte. Cela permet d'éviter toute manipulation des données par l'utilisateur. Après que les données aient été traitées, synchronisées, fusionées et exploitées, le programme affiche la trajectoire sur OpenStreetMap.
+Tout d'abord, le système est construit autour d’une Raspberry Pi 4 qui centralise les acquisitions des capteurs. Ceux-ci sont connectés via les ports GPIO et I2C, ce qui permet de faciliter la communication. Notre programme permet lancer l’acquisition à l'aide d'un bouton poussoir, une LED confirme alors le bon fonctionnement du système. Les données récupérées sont stockées localement et traitées directement avec la carte. Cela permet d'éviter toute manipulation des données par l'utilisateur. Après que les données aient été traitées, synchronisées, fusionnées et exploitées, le programme affiche la trajectoire sur OpenStreetMap.
 
 \vspace{1em}
 \subsubsection*{Chaine de traitement des données}
 
 Afin de comprendre au mieux la façon dont nous avons construit notre système, voici les grandes étapes de notre algorithme :$\\$
-Pression du Bouton poussoir $\Longrightarrow$ Acquisitions de l'IMU et du GNSS + LED allumée $\Longrightarrow$ Pression du Bouton poussoir $\Longrightarrow$ Prétraitement des valeurs aberrantes (rejets et remplacement) $\Longrightarrow$ Synchronisation temporelle des données du GNSS et de l'IMU $\Longrightarrow$ Conversion de la latitude et la longitude en coordonnées cartésiennes par rapport au centre de la Terre $\Longrightarrow$ Initialisation de la matrice de rotation de l'IMU $\Longrightarrow$ Supression de l'erreur statique du gyroscope $\Longrightarrow$ Utilisation de la matrice de rotation + des données du gyroscopes afin de changer la base de l'IMU $\Longrightarrow$ Utilisation des valeurs converties dans un filtre de Kalman $\Longrightarrow$ Reconversion des valeurs du GNSS en latitude et longitude $\Longrightarrow$ Affichage du trajet post-traitement.
+Pression du Bouton poussoir $\Longrightarrow$ Acquisitions de l'IMU et du GNSS + LED allumée $\Longrightarrow$ Pression du Bouton poussoir $\Longrightarrow$ Prétraitement des valeurs aberrantes (rejets et remplacement) $\Longrightarrow$ Synchronisation temporelle des données du GNSS et de l'IMU $\Longrightarrow$ Conversion de la latitude et la longitude en coordonnées cartésiennes par rapport au centre de la Terre $\Longrightarrow$ Initialisation de la matrice de rotation de l'IMU $\Longrightarrow$ Suppression de l'erreur statique du gyroscope $\Longrightarrow$ Utilisation de la matrice de rotation + des données du gyroscope afin de changer la base de l'IMU $\Longrightarrow$ Utilisation des valeurs converties dans un filtre de Kalman $\Longrightarrow$ Reconversion des valeurs du GNSS en latitude et longitude $\Longrightarrow$ Affichage du trajet post-traitement.
 
 \section{Choix des paramètres d’acquisition}
-Comme nous l'avons précisé précédement, nous avons choisit de configurer nos capteur afin qu'ils ne fournissent pas trop de données à traiter, tout en garantissant une bonne précision. Pour un humain qui marche ou qui court, il ne faut donc pas de grandes valeurs.
+Comme nous l'avons précisé précédement, nous avons choisi de configurer nos capteurs afin qu'ils ne fournissent pas trop de données à traiter, tout en garantissant une bonne précision. Pour un humain qui marche ou qui court, il ne faut donc pas de grandes valeurs.
 
  Voici la liste des paramètres des capteurs:
 \begin{itemize}
     \item \textbf{GNSS} : Fréquence d'acquisition à 1Hz
     \item \textbf{Accéléromètre} : Fréquence d'acquisition à 12.5Hz et plage de mesure à +/-2g.
     \item \textbf{Gyroscope} : Fréquence d'acquisition à 12.5Hz et plage de mesure à +/-2 dps.
-    \item \textbf{Magétomètre} : Fréquence d'acquisition à 40Hz et plage de mesure à 4 Gauss.
+    \item \textbf{Magnétomètre} : Fréquence d'acquisition à 40Hz et plage de mesure à 4 Gauss.
 \end{itemize}
 
 \vspace{1em}
