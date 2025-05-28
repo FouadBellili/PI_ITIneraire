@@ -1,3 +1,4 @@
+"""Module implementant le filtre de kalman"""
 from filterpy.kalman import KalmanFilter
 import numpy as np
 from scipy.spatial.transform import Rotation as R
@@ -7,9 +8,11 @@ from convert_latlong_to_xyz import convert
 __all__ = ["filtre_kalman"]
 
 def normalize(v):
+    """Fonction qui normalise un vecteur"""
     return v / np.linalg.norm(v)
 
 def R_body_to_NED(accel, mag):
+    """Cree un repere orthogonal a partir d un repere imu"""
     g_b = normalize(accel)
     m_b = normalize(mag)
 
@@ -24,6 +27,7 @@ def R_body_to_NED(accel, mag):
 
 
 def R_NED_to_earth(lat_deg, lon_deg):
+    """Transforme un repere terrestre en repere geocentrique"""
     lat = np.radians(lat_deg)
     lon = np.radians(lon_deg)
 
@@ -37,6 +41,7 @@ def R_NED_to_earth(lat_deg, lon_deg):
 
 
 def R_body_to_earth(accel,mag,lat_deg,lon_deg):
+    """Transforme un repere imu en repere geocentrique"""
     m_R_body_to_NED = R_body_to_NED(accel, mag)
     m_R_NED_to_earth = R_NED_to_earth(lat_deg,lon_deg)
 
@@ -45,21 +50,18 @@ def R_body_to_earth(accel,mag,lat_deg,lon_deg):
     return m_R_body_to_earth
 
 def update_orientation(accel, mag, lat_deg, lon_deg, gyro, dt):
-    
-    R_body_to_earth = R_body_to_earth(accel, mag, lat_deg, lon_deg)
-    
-    q_current = R.from_matrix(R_body_to_earth)
-    angle = np.linalg.norm(gyro) * dt
+    """Actualise l orientation a partir des donnees du gyroscope"""
+    R_body_to_earth_matrix = R_body_to_earth(accel, mag, lat_deg, lon_deg)
+    q_current = R.from_matrix(R_body_to_earth_matrix)
+
+    delta_rotation = R.from_rotvec(gyro * dt)
+
+    q_new = q_current * delta_rotation
+
+    return q_new  # ou q_new.as_matrix() si tu veux une matrice
 
 def project_point_on_sphere(point, old_radius, new_radius):
-    """
-    Projette un point situé sur une sphère de rayon `old_radius` sur une sphère de rayon `new_radius`.
-    
-    :param point: tuple ou liste de 3 coordonnées (x, y, z)
-    :param old_radius: rayon de la sphère initiale
-    :param new_radius: rayon de la sphère cible
-    :return: tuple des nouvelles coordonnées (x', y', z')
-    """
+    """Projette un point situé sur une sphère de rayon old_radius sur une sphère de rayon new_radius"""
     point = np.array(point)
     norm = np.linalg.norm(point)
     
@@ -71,9 +73,11 @@ def project_point_on_sphere(point, old_radius, new_radius):
     return tuple(new_point)
 
 def point_apres_rotation_et_deplacement(point_repere_imu, matrice_rota_imu_terre, point_repere_terre):
+    """calcule la position d un point apres une rotation et une translation"""
     return matrice_rota_imu_terre@point_repere_imu + point_repere_terre
 
 def init_kf(dt):
+    """initialise les matrices du filtre de kalman"""
     kf = KalmanFilter(dim_x=6, dim_z=3, dim_u=3)
     kf.P = np.eye(6) * 2 #incertitude initiale
     kf.R = np.eye(3)        # bruit de mesure du gps # Si ton GPS a une précision de 3 mètres (écart-type), alors la variance est 9
@@ -89,7 +93,7 @@ def init_kf(dt):
     return kf
 
 def update_matrices_kf_dt(kf, dt):
-    
+    """met a jour les matrices de kalman"""
     kf.F = np.array([
         [1, 0, 0, dt, 0, 0],
         [0, 1, 0, 0, dt, 0],
@@ -109,6 +113,7 @@ def update_matrices_kf_dt(kf, dt):
     ])
 
 def predict(imu_path, gps_path):
+    """effectue les predictions successives de la position grace aux donnees de l imu en utilisant un filtre de kalman"""
     imu = pd.read_csv(imu_path)
     gps = pd.read_csv(gps_path)
     n, p = imu.shape
@@ -161,7 +166,6 @@ def predict(imu_path, gps_path):
         accel_corrigee_repere_terre -= np.array([0, 0, 9.81])
 
         kf.predict(u=accel_corrigee_repere_terre)
-        # kf.update(coord)
         kf.update(tab_predictions_pos[-1])
 
         tab_predictions_pos.append(kf.x[0:3])
@@ -170,6 +174,7 @@ def predict(imu_path, gps_path):
     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
 def kalman_to_csv(output_path, pospred, vitpred, posreel):
+    """change en csv les resultats du filtre de kalman"""
 	pospred = np.array(pospred)
 	vitpred = np.array(vitpred)
 	posreel = np.array(posreel)
@@ -188,5 +193,6 @@ def kalman_to_csv(output_path, pospred, vitpred, posreel):
 	df.to_csv(output_path)
 
 def filtre_kalman(imu_path, gps_path, output_path):
+    """lance le filtre"""
 	pospred, vitpred, posreel = predict(imu_path, gps_path)
 	kalman_to_csv(output_path, pospred, vitpred, posreel)
