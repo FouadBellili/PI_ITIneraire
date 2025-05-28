@@ -3,9 +3,10 @@ import numpy as np
 
 class SynchroniserGpsImu:
 
-    def __init__(self, fichier_gps, fichier_imu):
+    def __init__(self, fichier_gps, fichier_imu, destination_path):
         self.data_gps = fichier_gps
         self.data_imu = fichier_imu
+        self.destination_path = destination_path
 
     def valeur_init(self):
         temps1_gps = self.data_gps["Timestamp"][0]

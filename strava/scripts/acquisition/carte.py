@@ -38,8 +38,6 @@ def quitter_strava():
     led.off()
     led.cleanup()
 
-    analyse_donnees()
-
     exit()
 
 def acquisition_strava():

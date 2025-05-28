@@ -64,8 +64,8 @@ def convert_xyz_to_latlon(x, y, z):
 
 def res_kalman_csv_to_latlon(input_path):
     df = pd.read_csv(input_path)
-    df_res = pd.DataFrame((
+    df_res = pd.DataFrame({
         'Latitude': df['Latitude'],
         'Longitude': df['Longitude']
-    ))
+    })
     return res

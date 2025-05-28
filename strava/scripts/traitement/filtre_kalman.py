@@ -3,7 +3,7 @@ from filterpy.kalman import KalmanFilter
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 import pandas as pd
-from convert_latlong_to_xyz import convert
+from .conversion import *
 
 __all__ = ["filtre_kalman"]
 
@@ -175,24 +175,24 @@ def predict(imu_path, gps_path):
 
 def kalman_to_csv(output_path, pospred, vitpred, posreel):
     """change en csv les resultats du filtre de kalman"""
-	pospred = np.array(pospred)
-	vitpred = np.array(vitpred)
-	posreel = np.array(posreel)
+    pospred = np.array(pospred)
+    vitpred = np.array(vitpred)
+    posreel = np.array(posreel)
 
-	df = pd.DataFrame({
-    	'positions_pred_x': pospred[:,0],
-    	'positions_pred_y': pospred[:,1],
-    	'positions_pred_z': pospred[:,2],
-    	'pos_reel_x': posreel[:,0],
-    	'pos_reel_y': posreel[:,1],
-    	'pos_reel_z': posreel[:,2],
-    	'vit_pred_x': vitpred[:,0],
-    	'vit_pred_y': vitpred[:,1],
-    	'vit_pred_z': vitpred[:,2]
-	})
-	df.to_csv(output_path)
+    df = pd.DataFrame({
+        'positions_pred_x': pospred[:,0],
+        'positions_pred_y': pospred[:,1],
+        'positions_pred_z': pospred[:,2],
+        'pos_reel_x': posreel[:,0],
+        'pos_reel_y': posreel[:,1],
+        'pos_reel_z': posreel[:,2],
+        'vit_pred_x': vitpred[:,0],
+        'vit_pred_y': vitpred[:,1],
+        'vit_pred_z': vitpred[:,2]
+    })
+    df.to_csv(output_path)
 
 def filtre_kalman(imu_path, gps_path, output_path):
     """lance le filtre"""
-	pospred, vitpred, posreel = predict(imu_path, gps_path)
-	kalman_to_csv(output_path, pospred, vitpred, posreel)
+    pospred, vitpred, posreel = predict(imu_path, gps_path)
+    kalman_to_csv(output_path, pospred, vitpred, posreel)
