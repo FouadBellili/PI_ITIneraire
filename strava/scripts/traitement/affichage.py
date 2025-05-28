@@ -73,9 +73,9 @@ def afficher_stats(
     vitesse = calculer_vitesse(df)
     pas = calculer_pas(df_imu, distance, vitesse)
 
-    print(f"📏 Distance totale : {distance:.2f} mètres")
-    print(f"🚶 Vitesse moyenne : {vitesse:.2f} km/h")
-    print(f"👣 Nombre estimé de pas : {pas:.0f}")
+    print(f"Distance totale : {distance:.2f} mètres")
+    print(f"Vitesse moyenne : {vitesse:.2f} km/h")
+    print(f"Nombre estimé de pas : {pas:.0f}")
 
 
 def afficher_norme_acc(
@@ -250,7 +250,7 @@ def affichage_total(
     df_imu: pd.DataFrame,
     df_traite: pd.DataFrame,
     indices_supprimes: List[int],
-    vitesses: np.ndarray,
+    vitesses: np.ndarray
 ) -> None:
     """
     Regroupe et exécute tous les affichages.

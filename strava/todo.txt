@@ -1,4 +1,0 @@
-- Vérifier acquisitions
-- Lien fichier acquisitions -> traitement, analyse etc...
-- Kalman après traitement
-- Résultats utilisateurs

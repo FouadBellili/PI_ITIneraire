@@ -166,7 +166,7 @@ def predict(imu_path, gps_path):
         accel_corrigee_repere_terre -= np.array([0, 0, 9.81])
 
         kf.predict(u=accel_corrigee_repere_terre)
-        kf.update(tab_predictions_pos[-1])
+        kf.update(tab_predictions_pos[coord])
 
         tab_predictions_pos.append(kf.x[0:3])
         tab_predictions_vit.append(kf.x[3:6])
