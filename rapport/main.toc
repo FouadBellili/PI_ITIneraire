@@ -22,9 +22,11 @@
 \contentsline {section}{\numberline {5.3}Analyse statistique des résultats}{20}{section.5.3}%
 \contentsline {subsection}{\numberline {5.3.1}Partie GPS}{20}{subsection.5.3.1}%
 \contentsline {subsection}{\numberline {5.3.2}Partie IMU}{23}{subsection.5.3.2}%
-\contentsline {chapter}{\numberline {6}Fonctionnalités supplémentaires}{24}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Calcul de distance et vitesse}{24}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Compteur de pas}{24}{section.6.2}%
-\contentsline {chapter}{\numberline {7}Conclusion}{26}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Synthèse}{26}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Axes d’amélioration}{26}{section.7.2}%
+\contentsline {chapter}{\numberline {6}Implémentation finale}{24}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Grandes étapes de l'implémentation}{24}{section.6.1}%
+\contentsline {chapter}{\numberline {7}Fonctionnalités supplémentaires}{25}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Calcul de distance et vitesse}{25}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Compteur de pas}{25}{section.7.2}%
+\contentsline {chapter}{\numberline {8}Conclusion}{27}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Synthèse}{27}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Axes d’amélioration}{27}{section.8.2}%
