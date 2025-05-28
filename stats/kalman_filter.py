@@ -98,9 +98,9 @@ print("nord rotation et deplacé sur rouen : ", tuple(nord_ecef))
 
 def init_kf(dt):
     kf = KalmanFilter(dim_x=6, dim_z=3, dim_u=3)
-    kf.P = np.eye(6) * 0.5 #incertitude initiale
-    kf.R = np.eye(3)        # bruit GPS
-    kf.Q = np.eye(6) * 0.1  # bruit du modèle (process noise)
+    kf.P = np.eye(6) * 2 #incertitude initiale
+    kf.R = np.eye(3)        # bruit de mesure du gps # Si ton GPS a une précision de 3 mètres (écart-type), alors la variance est 9
+    kf.Q = np.eye(6) * 0.001  # bruit de l'imu
     kf.x = np.zeros(6)
     kf.H = np.array([
         [1, 0, 0, 0, 0, 0],
@@ -171,39 +171,41 @@ def update_matrices_kf_dt(kf, dt):
 #     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
 
-def predict():
-    imu = pd.read_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv")
-    gps = pd.read_csv("data/boucle1_dumont/donnees_synchronisees.csv")
+def predict(imu_path, gps_path):
+    imu = pd.read_csv(imu_path)
+    gps = pd.read_csv(gps_path)
     n, p = imu.shape
     dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
     kf = init_kf(dt)
-    erreur_statique_gyro = np.array([0,0,0])
+    erreur_statique_gyro = np.array([-0.002083729547678172,
+                                     -0.0023561316292167373,
+                                     0.004562626584318093])
 
     lat_deg_init = gps.iloc[0]['Latitude']
     lon_deg_init = gps.iloc[0]['Longitude']
     accel_init = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
     mag_init = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
-    matrice_rota_imu_terre = R_body_to_earth(accel_init, mag_init, lat_deg_init, lon_deg_init)
+    matrice_rota_imu_terre_init = R_body_to_earth(accel_init, mag_init, lat_deg_init, lon_deg_init)
     coord = np.array(convert(lat_deg_init, lon_deg_init))
     vitesse_angulaire_init = np.array([imu.iloc[0]['Gyro X'], imu.iloc[0]['Gyro Y'], imu.iloc[0]['Gyro Z']]) - erreur_statique_gyro
     kf.x[0:3] = coord
     
 
-    tab_predictions_pos = []
-    tab_predictions_vit = []
-    tab_pos_reelles = []
+    tab_predictions_pos = [coord]
+    tab_predictions_vit = [[0,0,0]]
+    tab_pos_reelles = [coord]
     angles_total_repere_imu = vitesse_angulaire_init * dt 
     for i in range(1, len(imu) - 1):
         lat_deg = gps.iloc[i]['Latitude']
         lon_deg = gps.iloc[i]['Longitude']
         coord = np.array(convert(lat_deg, lon_deg))
 
-        dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
+        dt = imu.iloc[i]['Timestamp'] - imu.iloc[i-1]['Timestamp']
         update_matrices_kf_dt(kf, dt)
 
         vitesse_angulaire = np.array([imu.iloc[i]['Gyro X'], imu.iloc[i]['Gyro Y'], imu.iloc[i]['Gyro Z']]) - erreur_statique_gyro
         angles_xyz = vitesse_angulaire * dt
-        angle_total_repere_imu += angles_xyz
+        angles_total_repere_imu += angles_xyz
         
         accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
         mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
@@ -212,21 +214,85 @@ def predict():
         theta = angles_total_repere_imu[1]
         psi = angles_total_repere_imu[2]
         matrice_rotation_imu_gyro = np.array([
-            [np.cos(theta)*np.cos(psi), -np.cos(theta)*sin(psi), np.sin(theta)],
-            [np.sin(phi)*np.sin(theta)*np.cos(psi)+np.cos(phi)*sin(psi), -np.sin(phi)*np.sin(theta)*np.sin(psi)+np.cos(phi)*np.cos(psi), -np.sin(phi)*np.cos(theta)],
-            [-np.cos(phi)*np.sin(theta)*np.cos(psi)+sin(phi)*np.sin(psi), np.cos(phi)*np.sin(theta)*np.sin(psi)+np.sin(phi)*np.cos(psi), np.cos(phi)*np.cos(theta)]
+            [np.cos(theta)*np.cos(psi), -np.cos(theta)*np.sin(psi), np.sin(theta)],
+            [np.sin(phi)*np.sin(theta)*np.cos(psi)+np.cos(phi)*np.sin(psi), -np.sin(phi)*np.sin(theta)*np.sin(psi)+np.cos(phi)*np.cos(psi), -np.sin(phi)*np.cos(theta)],
+            [-np.cos(phi)*np.sin(theta)*np.cos(psi)+np.sin(phi)*np.sin(psi), np.cos(phi)*np.sin(theta)*np.sin(psi)+np.sin(phi)*np.cos(psi), np.cos(phi)*np.cos(theta)]
         ])
 
-        kf.predict(u=accel)
+        accel_corrigee_angles = accel@matrice_rotation_imu_gyro.T
+        accel_corrigee_repere_terre = accel_corrigee_angles@matrice_rota_imu_terre_init
+        accel_corrigee_repere_terre -= np.array([0, 0, 9.81])
+
+        kf.predict(u=accel_corrigee_repere_terre)
+        # kf.update(coord)
+        kf.update(tab_predictions_pos[-1])
 
         tab_predictions_pos.append(kf.x[0:3])
         tab_predictions_vit.append(kf.x[3:6])
         tab_pos_reelles.append(coord)
     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
+def syncroniser(df_gps: pd.DataFrame, df_imu: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Synchronise deux DataFrame GPS et IMU sur les timestamps GPS.
+
+    - GPS (UTC) : format "YYYY/MM/DD - HH:MM:SS"
+    - IMU (Timestamp) : timestamp Unix en secondes
+    - Alignement : pour chaque timestamp GPS, associe l'échantillon IMU le plus proche.
+    - Ne suffixe que les colonnes dupliquées (celle de l’IMU devient "<col>_imu"), 
+      pour conserver intactes les colonnes GPS (Latitude, Longitude…).
+    - Retourne deux DataFrame de même longueur : positions GPS et données IMU associées.
+    """
+    gps = df_gps.copy()
+    imu = df_imu.copy()
+
+    # conversion en datetime UTC
+    gps['UTC'] = pd.to_datetime(
+        gps['UTC'],
+        format="%Y/%m/%d - %H:%M:%S",
+        utc=True,
+        errors='raise'
+    )
+    imu['UTC'] = pd.to_datetime(
+        imu['Timestamp'],
+        unit='s',
+        utc=True,
+        errors='raise'
+    )
+
+    # tri croissant
+    gps.sort_values('UTC', inplace=True)
+    imu.sort_values('UTC', inplace=True)
+
+    # merge_asof : ne suffixe que les colonnes communes
+    merged = pd.merge_asof(
+        gps,
+        imu,
+        on='UTC',
+        direction='nearest',
+        suffixes=('', '_imu')
+    )
+
+    # extraction GPS (colonnes intactes)
+    df_gps_sync = merged[['UTC', 'Latitude', 'Longitude']].reset_index(drop=True)
+
+    # extraction IMU (UTC + tout le reste, y compris les colonnes suffixées)
+    imu_cols = [c for c in merged.columns if c not in ('UTC', 'Latitude', 'Longitude')]
+    df_imu_sync = merged[['UTC'] + imu_cols].reset_index(drop=True)
 
 
-pospred, vitpred, posreel = predict()
+    return df_gps_sync, df_imu_sync
+
+def sync_csv_to_csv(input_gps, input_csv, output_gps, output_csv):
+    df_gps = pd.read_csv(input_gps)
+    df_imu = pd.read_csv(input_csv)
+    df_gps_sync, df_imu_sync = syncroniser(df_gps, df_imu)
+    df_gps_sync.to_csv("data_en_csv/gps_sync.csv")
+    df_imu_sync.to_csv("data_en_csv/imu_sync.csv")
+
+
+# sync_csv_to_csv("../data/GR11_2/boucle1_dumont/boucle1_dumont_gps.csv", "../data/GR11_2/boucle1_dumont/boucle1_dumont_gps.csv", "data_en_csv/gps_sync.csv", "data_en_csv/imu_sync.csv")
+pospred, vitpred, posreel = predict("../data/GR11_2/boucle1_dumont/boucle1_dumont_imu.csv", "data/boucle1_dumont/donnees_synchronisees.csv")
 pospred = np.array(pospred)
 print("jfkldsjflkdsmklf")
 vitpred = np.array(vitpred)

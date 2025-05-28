@@ -29,11 +29,20 @@ class GyroData:
 if __name__ == "__main__":
     path = "../capt/data/gyroscope"
     gyro_datas = [GyroData(os.path.join(path, data_path)) for data_path in os.listdir("../capt/data/gyroscope")]
-    
+    x_means = []
+    y_means = []
+    z_means = []
+
     for gyro in gyro_datas:
         print(gyro.mean)
         gyro.print_params()
+        x_means.append(gyro.mean["Gyro X"])
+        y_means.append(gyro.mean["Gyro Y"])
+        z_means.append(gyro.mean["Gyro Z"])
         print("-------------------")
     
+    print("X mean : ", np.array(x_means).mean())
+    print("Y mean : ", np.array(y_means).mean())
+    print("Z mean : ", np.array(z_means).mean())
     
     GyroData.calculate_best_calibration(gyro_datas).print_params()
