@@ -75,9 +75,9 @@ def point_apres_rotation_et_deplacement(point_repere_imu, matrice_rota_imu_terre
 
 def init_kf(dt):
     kf = KalmanFilter(dim_x=6, dim_z=3, dim_u=3)
-    kf.P = np.eye(6) * 0.5 #incertitude initiale
-    kf.R = np.eye(3)        # bruit GPS
-    kf.Q = np.eye(6) * 0.1  # bruit du modèle (process noise)
+    kf.P = np.eye(6) * 2 #incertitude initiale
+    kf.R = np.eye(3)        # bruit de mesure du gps # Si ton GPS a une précision de 3 mètres (écart-type), alors la variance est 9
+    kf.Q = np.eye(6) * 0.001  # bruit de l'imu
     kf.x = np.zeros(6)
     kf.H = np.array([
         [1, 0, 0, 0, 0, 0],
@@ -114,37 +114,59 @@ def predict(imu_path, gps_path):
     n, p = imu.shape
     dt = imu.iloc[1]['Timestamp'] - imu.iloc[0]['Timestamp']
     kf = init_kf(dt)
+    erreur_statique_gyro = np.array([-0.002083729547678172,
+                                     -0.0023561316292167373,
+                                     0.004562626584318093])
 
-    lat_deg = gps.iloc[0]['Latitude']
-    lon_deg = gps.iloc[0]['Longitude']
-    accel = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
-    mag = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
-    matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
-    coord = np.array(convert(lat_deg, lon_deg))
+    lat_deg_init = gps.iloc[0]['Latitude']
+    lon_deg_init = gps.iloc[0]['Longitude']
+    accel_init = np.array([imu.iloc[0]['Accel X'], imu.iloc[0]['Accel Y'], imu.iloc[0]['Accel Z']])
+    mag_init = np.array([imu.iloc[0]['Magneto X'], imu.iloc[0]['Magneto Y'], imu.iloc[0]['Magneto Z']])
+    matrice_rota_imu_terre_init = R_body_to_earth(accel_init, mag_init, lat_deg_init, lon_deg_init)
+    coord = np.array(convert(lat_deg_init, lon_deg_init))
+    vitesse_angulaire_init = np.array([imu.iloc[0]['Gyro X'], imu.iloc[0]['Gyro Y'], imu.iloc[0]['Gyro Z']]) - erreur_statique_gyro
     kf.x[0:3] = coord
     
 
-    tab_predictions_pos = []
-    tab_predictions_vit = []
-    tab_pos_reelles = []
+    tab_predictions_pos = [coord]
+    tab_predictions_vit = [[0,0,0]]
+    tab_pos_reelles = [coord]
+    angles_total_repere_imu = vitesse_angulaire_init * dt 
     for i in range(1, len(imu) - 1):
         lat_deg = gps.iloc[i]['Latitude']
         lon_deg = gps.iloc[i]['Longitude']
+        coord = np.array(convert(lat_deg, lon_deg))
+
+        dt = imu.iloc[i]['Timestamp'] - imu.iloc[i-1]['Timestamp']
+        update_matrices_kf_dt(kf, dt)
+
+        vitesse_angulaire = np.array([imu.iloc[i]['Gyro X'], imu.iloc[i]['Gyro Y'], imu.iloc[i]['Gyro Z']]) - erreur_statique_gyro
+        angles_xyz = vitesse_angulaire * dt
+        angles_total_repere_imu += angles_xyz
+        
         accel = np.array([imu.iloc[i]['Accel X'], imu.iloc[i]['Accel Y'], imu.iloc[i]['Accel Z']])
         mag = np.array([imu.iloc[i]['Magneto X'], imu.iloc[i]['Magneto Y'], imu.iloc[i]['Magneto Z']])
-        matrice_rota_imu_terre = R_body_to_earth(accel, mag, lat_deg, lon_deg)
-        coord = np.array(convert(lat_deg, lon_deg))
-        accel = point_apres_rotation_et_deplacement(accel, matrice_rota_imu_terre, coord) - np.array([0,0,9.81])
 
-        kf.predict(u=accel)
-        kf.update(coord)
+        phi = angles_total_repere_imu[0]
+        theta = angles_total_repere_imu[1]
+        psi = angles_total_repere_imu[2]
+        matrice_rotation_imu_gyro = np.array([
+            [np.cos(theta)*np.cos(psi), -np.cos(theta)*np.sin(psi), np.sin(theta)],
+            [np.sin(phi)*np.sin(theta)*np.cos(psi)+np.cos(phi)*np.sin(psi), -np.sin(phi)*np.sin(theta)*np.sin(psi)+np.cos(phi)*np.cos(psi), -np.sin(phi)*np.cos(theta)],
+            [-np.cos(phi)*np.sin(theta)*np.cos(psi)+np.sin(phi)*np.sin(psi), np.cos(phi)*np.sin(theta)*np.sin(psi)+np.sin(phi)*np.cos(psi), np.cos(phi)*np.cos(theta)]
+        ])
+
+        accel_corrigee_angles = accel@matrice_rotation_imu_gyro.T
+        accel_corrigee_repere_terre = accel_corrigee_angles@matrice_rota_imu_terre_init
+        accel_corrigee_repere_terre -= np.array([0, 0, 9.81])
+
+        kf.predict(u=accel_corrigee_repere_terre)
+        # kf.update(coord)
+        kf.update(tab_predictions_pos[-1])
 
         tab_predictions_pos.append(kf.x[0:3])
         tab_predictions_vit.append(kf.x[3:6])
         tab_pos_reelles.append(coord)
-
-        dt = gps.iloc[i+1]['Timestamp'] - gps.iloc[i]['Timestamp']
-        update_matrices_kf_dt(kf, dt)
     return tab_predictions_pos, tab_predictions_vit, tab_pos_reelles
 
 def kalman_to_csv(output_path, pospred, vitpred, posreel):
