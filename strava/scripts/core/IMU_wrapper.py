@@ -1,6 +1,6 @@
 import time
-from utils import CSVHandler
-from sensors.IMU import read_IMU, initialize_sensors
+from scripts.utils import CSVHandler
+from scripts.sensors.IMU import read_IMU, initialize_sensors
 
 def acquisition_imu(XL_addr, MAG_ADDR, accel_range, accel_freq, gyro_range, gyro_freq, magneto_range, magneto_freq, csv_out=None, lcd=None, console=False):
     """

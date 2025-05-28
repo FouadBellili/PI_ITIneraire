@@ -7,9 +7,9 @@ from datetime import datetime
 import os
 from typing import Optional
 
-from utils import Button, LED, LCD
-from config.constants import PORT_BOUTON, PORT_LED, LCD_DEVICE_ADDR, GPS_BEIDOU_GLONASS
-from config import (
+from scripts.utils import Button, LED, LCD
+from scripts.config.constants import PORT_BOUTON, PORT_LED, LCD_DEVICE_ADDR, GPS_BEIDOU_GLONASS
+from scripts.config import (
     LSM6DSO_ADDR,
     LIS3MDL_ADDR,
     ACCEL_RANGE,
@@ -19,8 +19,8 @@ from config import (
     MAGNETO_RANGE,
     MAGNETO_FREQ,
 )
-from core.IMU_wrapper import acquisition_imu
-from core.GNSS_wrapper import acquisition_gnss
+from scripts.core.IMU_wrapper import acquisition_imu
+from scripts.core.GNSS_wrapper import acquisition_gnss
 
 __all__ = ["Carte"]
 

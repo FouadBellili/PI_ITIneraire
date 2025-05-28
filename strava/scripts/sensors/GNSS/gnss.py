@@ -1,7 +1,7 @@
 import time
 import smbus
 import time
-from config import I2C_ID, I2C_SLEEP_MODE, I2C_GNSS_MODE, I2C_START_GET, I2C_DATA_LEN_H, I2C_ALL_DATA
+from scripts.config import I2C_ID, I2C_SLEEP_MODE, I2C_GNSS_MODE, I2C_START_GET, I2C_DATA_LEN_H, I2C_ALL_DATA
 
 class struct_utc_time:
   """

@@ -111,7 +111,7 @@ def moyenne_nb_pas(
     df_imu: pd.DataFrame,
     distance: float,
     vitesse: float,
-    coef: float = 0.5,
+    coef: float = 0.8,
 ) -> float:
     """
     Calcule la moyenne pondérée du nombre de pas IMU et distance/vitesse.

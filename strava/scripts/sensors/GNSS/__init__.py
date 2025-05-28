@@ -1,1 +1,1 @@
-from sensors.GNSS.gnss import GNSS
+from .gnss import GNSS

@@ -1,2 +1,2 @@
-from config.constants import *
-from config.parameters import *
+from .constants import *
+from .parameters import *

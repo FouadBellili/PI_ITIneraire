@@ -1,6 +1,6 @@
-from sensors.GNSS import GNSS
-from utils import CSVHandler
-from config import GNSS_DEVICE_ADDR, GPS_BEIDOU_GLONASS
+from scripts.sensors.GNSS import GNSS
+from scripts.utils import CSVHandler
+from scripts.config import GNSS_DEVICE_ADDR, GPS_BEIDOU_GLONASS
 
 def acquisition_gnss(mode=GPS_BEIDOU_GLONASS, csv_out=None, lcd=None, console=False):
     """

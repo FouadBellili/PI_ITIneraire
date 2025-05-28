@@ -1,6 +1,6 @@
 import smbus
 import time
-from config import OUT_X_L, CONFIG_MAG_FREQ, CONFIG_MAG_RANGE, CONFIG_MAG_SENSITIVITY
+from scripts.config import OUT_X_L, CONFIG_MAG_FREQ, CONFIG_MAG_RANGE, CONFIG_MAG_SENSITIVITY
 
 def magnetometer_configuration(magneto_range, magneto_freq):
     """

@@ -3,7 +3,7 @@ import time
 from .accelerometer import accelerometer_configuration, read_accelerometer
 from .gyroscope import gyroscope_configuration, read_gyroscope
 from .magnetometer import magnetometer_configuration, read_magnetometer
-from config import CTRL1_XL, CTRL2_G, CTRL_REG1, CTRL_REG2
+from scripts.config import CTRL1_XL, CTRL2_G, CTRL_REG1, CTRL_REG2
 
 # Initialisation du bus I2C
 bus = smbus.SMBus(1)

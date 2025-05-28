@@ -1,7 +1,7 @@
 import smbus
 import time
-from config import OUTX_L_A
-from config.constants import DICT_FREQ, DICT_RANGE, DICT_RANGE_FACTOR
+from scripts.config import OUTX_L_A
+from scripts.config.constants import DICT_FREQ, DICT_RANGE, DICT_RANGE_FACTOR
 
 def accelerometer_configuration(accel_range, accel_freq):
     """
